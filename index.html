@@ -1,0 +1,489 @@
+{% extends "base.html" %}
+{% block title %}Alday Dental Clinic – We Make You Smile{% endblock %}
+
+{% block content %}
+
+<!-- Hero Section -->6
+<section class="hero">
+    <div class="hero-bg-lines">
+        <svg class="wave-svg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+            <path d="M-100,200 Q200,100 500,250 T1100,200 T1600,250" stroke="#c9a84c" stroke-width="0.8" fill="none" opacity="0.25"/>
+            <path d="M-100,300 Q300,150 600,320 T1200,280 T1600,330" stroke="#c9a84c" stroke-width="0.6" fill="none" opacity="0.2"/>
+            <path d="M-100,400 Q250,280 550,400 T1150,370 T1600,410" stroke="#c9a84c" stroke-width="0.5" fill="none" opacity="0.15"/>
+            <path d="M-100,500 Q350,380 650,490 T1250,460 T1600,500" stroke="#c9a84c" stroke-width="0.7" fill="none" opacity="0.18"/>
+            <path d="M-100,600 Q200,500 500,590 T1100,560 T1600,600" stroke="#c9a84c" stroke-width="0.6" fill="none" opacity="0.12"/>
+            <path d="M200,0 Q350,200 300,400 T350,700 T200,900" stroke="#c9a84c" stroke-width="0.5" fill="none" opacity="0.15"/>
+            <path d="M1100,0 Q1200,200 1150,400 T1200,700 T1100,900" stroke="#c9a84c" stroke-width="0.5" fill="none" opacity="0.15"/>
+        </svg>
+    </div>
+    <div class="hero-content">
+        <div class="hero-text">
+            <h1 class="hero-title">
+                <span class="hero-we">WE</span>
+                <span class="hero-make">MAKE YOU <span class="hero-smile">SMILE</span></span>
+            </h1>
+            <p class="hero-sub">PROVIDING QUALITY SERVICES</p>
+        </div>
+
+        <div class="hero-gallery">
+            <div class="gallery-card card-left reveal-left">
+                <div class="card-img-wrap">
+                    <img src="{{ url_for('static', filename='images/clinicpic1.jpg') }}" alt="Modern Treatment Room" onerror="this.parentElement.classList.add('img-placeholder'); this.style.display='none'">
+                    <div class="img-placeholder-content">
+                        <span>🦷</span>
+                        <p>Modern Treatment Room</p>
+                    </div>
+                </div>
+            </div>
+            <div class="gallery-card card-center reveal-up">
+                <div class="card-img-wrap">
+                    <img src="{{ url_for('static', filename='images/clinicpic2.jpg') }}" alt="Business Cards" onerror="this.parentElement.classList.add('img-placeholder'); this.style.display='none'">
+                    <div class="img-placeholder-content">
+                        <span>📋</span>
+                        <p>Quality Dental Care</p>
+                    </div>
+                </div>
+            </div>
+            <div class="gallery-card card-right reveal-right">
+                <div class="card-img-wrap">
+                    <img src="{{ url_for('static', filename='images/clinicpic3.jpg') }}" alt="Reception Area" onerror="this.parentElement.classList.add('img-placeholder'); this.style.display='none'">
+                    <div class="img-placeholder-content">
+                        <span>🏥</span>
+                        <p>Our Reception</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- About Strip -->
+<section class="about-strip">
+    <div class="strip-inner">
+        <div class="strip-item reveal-up">
+            <div class="strip-icon">✦</div>
+            <h3>Expert Doctors</h3>
+            <p>Licensed and experienced dental professionals committed to your oral health.</p>
+        </div>
+        <div class="strip-divider"></div>
+        <div class="strip-item reveal-up" style="animation-delay:.15s">
+            <div class="strip-icon">✦</div>
+            <h3>Modern Equipment</h3>
+            <p>State-of-the-art technology for precise diagnosis and comfortable treatment.</p>
+        </div>
+        <div class="strip-divider"></div>
+        <div class="strip-item reveal-up" style="animation-delay:.3s">
+            <div class="strip-icon">✦</div>
+            <h3>Multiple Branches</h3>
+            <p>Conveniently located clinics across Batangas to serve you better.</p>
+        </div>
+        <div class="strip-divider"></div>
+        <div class="strip-item reveal-up" style="animation-delay:.45s">
+            <div class="strip-icon">✦</div>
+            <h3>Quality Care</h3>
+            <p>Providing top-tier dental services at affordable and transparent prices.</p>
+        </div>
+    </div>
+</section>
+
+<!-- Services Preview -->
+<section class="services-preview">
+    <div class="section-header reveal-up">
+        <span class="section-tag">WHAT WE OFFER</span>
+        <h2>Our <span class="gold">Services</span></h2>
+        <p>Comprehensive dental care tailored to your needs</p>
+    </div>
+       <div class="services-grid">
+    <div class="service-card reveal-up">
+        <div class="service-icon">
+            <img src="{{ url_for('static', filename='images/general dent.jpg') }}" alt="General Dentistry">
+        </div>
+        <h3>General Dentistry</h3>
+        <p>Primary foundation of oral health, focusing on the prevention, diagnosis, and treatment of various dental conditions.</p>
+    </div>
+    <div class="service-card reveal-up" style="animation-delay:.1s">
+        <div class="service-icon">
+            <img src="{{ url_for('static', filename='images/Restoration.jpg') }}" alt="Restoration/Fillings">
+        </div>
+        <h3>Restoration/Fillings</h3>
+        <p>Repair damaged or decayed teeth to restore their form, function, and integrity.</p>
+    </div>
+    <div class="service-card reveal-up" style="animation-delay:.2s">
+        <div class="service-icon">
+            <img src="{{ url_for('static', filename='images/ortho.jpg') }}" alt="Orthodontics">
+        </div>
+        <h3>Orthodontics</h3>
+        <p>Braces and aligners to straighten teeth and correct bite issues.</p>
+    </div>
+    <div class="service-card reveal-up" style="animation-delay:.3s">
+        <div class="service-icon">
+            <img src="{{ url_for('static', filename='images/prosto.jpg') }}" alt="Prosthodontics">
+        </div>
+        <h3>Prosthodontics</h3>
+        <p>Diagnosing, treating, and restoring optimal oral function and aesthetics using artificial replacements.</p>
+    </div>
+    <div class="service-card reveal-up" style="animation-delay:.4s">
+        <div class="service-icon">
+            <img src="{{ url_for('static', filename='images/oralsurgery.jpg') }}" alt="Oral Surgery">
+        </div>
+        <h3>Oral Surgery</h3>
+        <p>Treats conditions that affect your teeth, gums and any other part of your mouth.</p>
+    </div>
+    <div class="service-card reveal-up" style="animation-delay:.5s">
+        <div class="service-icon">
+            <img src="{{ url_for('static', filename='images/pedriatic.jpg') }}" alt="Pedriatic Dentistry">
+        </div>
+        <h3>Pedriatic Dentistry</h3>
+        <p>Comprehensive oral health of infants, children, and teenagers, including those with special needs.</p>
+    </div>
+</div>
+</section>
+
+<!-- Reviews Section -->
+<section class="reviews-section">
+    <div class="section-header reveal-up">
+        <span class="section-tag">WHAT PATIENTS SAY</span>
+        <h2>Patient <span class="gold">Reviews</span></h2>
+        <p>Real experiences from our valued patients</p>
+    </div>
+
+    {# ── Rating summary bar (only if real reviews exist) ── #}
+    {% if featured_reviews %}
+    {% set total = featured_reviews | length %}
+    {% set avg = (featured_reviews | sum(attribute='overall_rating') / total) | round(1) %}
+    {% set rec_count = featured_reviews | selectattr('recommend', 'equalto', true) | list | length %}
+    {% set rec_pct = ((rec_count / total) * 100) | round | int %}
+
+    <div class="review-summary reveal-up">
+        <div class="rs-score">
+            <span class="rs-number">{{ avg }}</span>
+            <div>
+                <div class="rs-stars">
+                    {% for i in range(1, 6) %}
+                        {% if i <= avg | int %}★{% elif (avg - avg | int) >= 0.5 and i == avg | int + 1 %}★{% else %}☆{% endif %}
+                    {% endfor %}
+                </div>
+                <span class="rs-count">Based on {{ total }} verified review{{ 's' if total != 1 }}</span>
+            </div>
+        </div>
+        {% if rec_pct %}
+        <div class="rs-rec">
+            <span class="rs-rec-num">{{ rec_pct }}%</span>
+            <span class="rs-rec-label">would recommend us</span>
+        </div>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    <div class="reviews-grid">
+
+        {# ── Real reviews from feedback.json (show up to 6, newest first) ── #}
+        {% if featured_reviews %}
+            {% for review in featured_reviews | reverse | list %}
+                {% if loop.index <= 6 %}
+                {% set name = review.patient_name %}
+                {% set initial = name[0] | upper if name else '?' %}
+                {% set stars = review.overall_rating | int %}
+                {% set delay = ((loop.index0) * 0.1) %}
+                <div class="review-card reveal-up" style="animation-delay:{{ delay }}s;">
+                    <div class="review-stars">
+                        {% for i in range(stars) %}★{% endfor %}{% for i in range(5 - stars) %}<span style="opacity:0.25">★</span>{% endfor %}
+                    </div>
+                    {% if review.comment %}
+                    <p class="review-text">"{{ review.comment }}"</p>
+                    {% else %}
+                    <p class="review-text" style="color:var(--text-light);font-style:italic;font-size:0.78rem;">★ Rated their visit {{ review.overall_rating }}/5 stars</p>
+                    {% endif %}
+                    <div class="review-author">
+                        <div class="review-avatar">{{ initial }}</div>
+                        <div>
+                            <strong>
+                                {# Show first name + last initial for privacy e.g. "Maria S." #}
+                                {% set parts = name.split() %}
+                                {% if parts | length >= 2 %}
+                                    {{ parts[0] }} {{ parts[-1][0] }}.
+                                {% else %}
+                                    {{ name }}
+                                {% endif %}
+                            </strong>
+                            <span>{{ review.branch or 'Alday Dental' }}</span>
+                        </div>
+                    </div>
+                    {% if review.service %}
+                    <div class="review-service-tag">🦷 {{ review.service }}</div>
+                    {% endif %}
+                </div>
+                {% endif %}
+            {% endfor %}
+
+        {# ── Fallback static reviews when no real feedback yet ── #}
+        {% else %}
+
+        <div class="review-card reveal-up">
+            <div class="review-stars">★★★★★</div>
+            <p class="review-text">"The staff were so kind and professional. My teeth cleaning was painless and quick. I finally found a dental clinic I actually look forward to visiting!"</p>
+            <div class="review-author">
+                <div class="review-avatar">M</div>
+                <div>
+                    <strong>Maria Santos</strong>
+                    <span>Batangas City</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="review-card reveal-up" style="animation-delay:.1s">
+            <div class="review-stars">★★★★★</div>
+            <p class="review-text">"Had my braces fitted here and the dentist was very thorough in explaining everything. The clinic is clean, modern, and the team is very accommodating."</p>
+            <div class="review-author">
+                <div class="review-avatar">J</div>
+                <div>
+                    <strong>Juan dela Cruz</strong>
+                    <span>Balayan, Batangas</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="review-card reveal-up" style="animation-delay:.2s">
+            <div class="review-stars">★★★★★</div>
+            <p class="review-text">"I was nervous about my tooth extraction but the dentist made me feel so comfortable. Minimal pain and healed quickly. Highly recommend Alday Dental!"</p>
+            <div class="review-author">
+                <div class="review-avatar">A</div>
+                <div>
+                    <strong>Anna Reyes</strong>
+                    <span>Batangas City</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="review-card reveal-up" style="animation-delay:.3s">
+            <div class="review-stars">★★★★★</div>
+            <p class="review-text">"Great experience from booking to the actual appointment. The teeth whitening results were amazing — so many compliments from friends and family!"</p>
+            <div class="review-author">
+                <div class="review-avatar">R</div>
+                <div>
+                    <strong>Rosa Mendoza</strong>
+                    <span>Sambat, Batangas</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="review-card reveal-up" style="animation-delay:.4s">
+            <div class="review-stars">★★★★★</div>
+            <p class="review-text">"Brought my 7-year-old here for her first dental visit. The dentist was very patient and gentle with her. She left without any tears — that says everything!"</p>
+            <div class="review-author">
+                <div class="review-avatar">L</div>
+                <div>
+                    <strong>Lorna Garcia</strong>
+                    <span>Batangas City</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="review-card reveal-up" style="animation-delay:.5s">
+            <div class="review-stars">★★★★★</div>
+            <p class="review-text">"Very affordable prices without compromising quality. Got my dental crown done here and it looks and feels completely natural. Will definitely be back!"</p>
+            <div class="review-author">
+                <div class="review-avatar">B</div>
+                <div>
+                    <strong>Ben Torres</strong>
+                    <span>Balayan, Batangas</span>
+                </div>
+            </div>
+        </div>
+
+        {% endif %}
+    </div>
+
+    {# ── "Verified reviews" badge when showing real data ── #}
+    {% if featured_reviews %}
+    <div style="text-align:center;margin-top:28px;" class="reveal-up">
+        <span style="display:inline-flex;align-items:center;gap:8px;font-size:0.75rem;
+            color:var(--text-light);background:var(--white);border:1px solid var(--border);
+            padding:8px 18px;border-radius:999px;">
+            ✅ Verified reviews from real patients via our booking system
+        </span>
+    </div>
+    {% endif %}
+
+</section>
+
+
+<!-- FAQ Section -->
+<section class="faq-section">
+    <div class="section-header reveal-up">
+        <span class="section-tag">GOT QUESTIONS?</span>
+        <h2>Frequently Asked <span class="gold">Questions</span></h2>
+        <p>Everything you need to know before your visit</p>
+    </div>
+
+    <div class="faq-container">
+
+        <div class="faq-item reveal-up">
+            <button class="faq-question" aria-expanded="false">
+                <span>Do I need an appointment, or do you accept walk-ins?</span>
+                <span class="faq-icon"></span>
+            </button>
+            <div class="faq-answer">
+                <p>We highly recommend booking an appointment in advance to secure your preferred time slot and reduce waiting. However, we do accommodate walk-in patients depending on availability. Use our <a href="{{ url_for('book') }}">Book Now</a> page to schedule your visit in just a few steps.</p>
+            </div>
+        </div>
+
+        <div class="faq-item reveal-up">
+            <button class="faq-question" aria-expanded="false">
+                <span>What should I bring on my first visit?</span>
+                <span class="faq-icon"></span>
+            </button>
+            <div class="faq-answer">
+                <p>Please bring a valid government-issued ID and any previous dental records or X-rays if you have them. If you have a health insurance card, bring that as well. Arriving 10–15 minutes early for your first appointment is also appreciated so we can complete your patient profile.</p>
+            </div>
+        </div>
+
+        <div class="faq-item reveal-up">
+            <button class="faq-question" aria-expanded="false">
+                <span>Is teeth whitening safe? How long do results last?</span>
+                <span class="faq-icon"></span>
+            </button>
+            <div class="faq-answer">
+                <p>Yes, our professional teeth whitening treatments are safe when performed by our licensed dentists. Results typically last 6 months to 2 years depending on your diet and oral hygiene habits. We recommend avoiding staining foods and beverages like coffee, tea, and red wine in the days following treatment to maximize longevity.</p>
+            </div>
+        </div>
+
+        <div class="faq-item reveal-up">
+            <button class="faq-question" aria-expanded="false">
+                <span>How often should I visit the dentist for a check-up?</span>
+                <span class="faq-icon"></span>
+            </button>
+            <div class="faq-answer">
+                <p>We recommend a routine check-up and professional cleaning every 6 months for most patients. However, patients with gum disease, a higher risk of cavities, or ongoing dental treatments may need to visit more frequently. Your dentist will advise you on the best schedule for your specific needs.</p>
+            </div>
+        </div>
+
+        <div class="faq-item reveal-up">
+            <button class="faq-question" aria-expanded="false">
+                <span>Do you offer services for children?</span>
+                <span class="faq-icon"></span>
+            </button>
+            <div class="faq-answer">
+                <p>Absolutely! We welcome patients of all ages, including young children. We create a comfortable, gentle environment to help kids feel at ease during their dental visits. Early dental care is important for developing healthy habits, and we recommend bringing children in for their first check-up as soon as their first teeth appear.</p>
+            </div>
+        </div>
+
+        <div class="faq-item reveal-up">
+            <button class="faq-question" aria-expanded="false">
+                <span>What payment methods do you accept?</span>
+                <span class="faq-icon"></span>
+            </button>
+            <div class="faq-answer">
+                <p>We accept cash, major credit and debit cards, and selected HMO/health insurance plans. For larger treatments, we can also discuss installment arrangements. Please contact us or visit any of our branches for more details on accepted plans and payment options.</p>
+            </div>
+        </div>
+
+        <div class="faq-item reveal-up">
+            <button class="faq-question" aria-expanded="false">
+                <span>Is tooth extraction painful? What is the recovery like?</span>
+                <span class="faq-icon"></span>
+            </button>
+            <div class="faq-answer">
+                <p>We use local anesthesia to ensure you feel minimal to no pain during the extraction. Some soreness and swelling are normal for 1–3 days after the procedure. We will provide you with detailed aftercare instructions and prescribe pain relief as needed. Most patients return to their normal routines the next day.</p>
+            </div>
+        </div>
+
+        <div class="faq-item reveal-up">
+            <button class="faq-question" aria-expanded="false">
+                <span>Where are your clinic branches located?</span>
+                <span class="faq-icon"></span>
+            </button>
+            <div class="faq-answer">
+                <p>We have multiple branches conveniently located across Batangas. Our main branch is at 187 Union St., Batangas City. Visit our <a href="{{ url_for('branches') }}">Branches page</a> for the complete list of locations, operating hours, and contact numbers for each clinic.</p>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+<!-- CTA Banner -->
+<section class="cta-banner reveal-up">
+    <div class="cta-bg-lines">
+        <svg viewBox="0 0 1440 300" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M0,100 Q360,50 720,100 T1440,100" stroke="#c9a84c" stroke-width="1" fill="none" opacity="0.3"/>
+            <path d="M0,150 Q360,100 720,150 T1440,150" stroke="#c9a84c" stroke-width="0.7" fill="none" opacity="0.2"/>
+            <path d="M0,200 Q360,150 720,200 T1440,200" stroke="#c9a84c" stroke-width="1.2" fill="none" opacity="0.25"/>
+        </svg>
+    </div>
+    <div class="cta-content">
+        <h2>Ready for a <span class="gold">Beautiful Smile?</span></h2>
+        <p>Book your appointment today and experience dental care like never before.</p>
+        <a href="{{ url_for('book') }}" class="btn-book-large">Book Now</a>
+    </div>
+</section>
+
+<style>
+/* ── Review Summary Bar ── */
+.review-summary {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 40px;
+    background: var(--white);
+    border: 1.5px solid var(--border);
+    border-radius: 16px;
+    padding: 22px 36px;
+    margin: 0 auto 36px;
+    max-width: 500px;
+    flex-wrap: wrap;
+}
+.rs-score {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+.rs-number {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 3rem;
+    font-weight: 700;
+    color: var(--dark);
+    line-height: 1;
+}
+.rs-stars {
+    font-size: 1.1rem;
+    color: #c9a84c;
+    letter-spacing: 2px;
+}
+.rs-count {
+    display: block;
+    font-size: 0.72rem;
+    color: var(--text-light);
+    margin-top: 3px;
+}
+.rs-rec {
+    text-align: center;
+    border-left: 1px solid var(--border);
+    padding-left: 36px;
+}
+.rs-rec-num {
+    display: block;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2rem;
+    font-weight: 700;
+    color: #2d7a4f;
+    line-height: 1;
+}
+.rs-rec-label {
+    font-size: 0.72rem;
+    color: var(--text-light);
+}
+/* Service tag on review cards */
+.review-service-tag {
+    display: inline-block;
+    margin-top: 12px;
+    font-size: 0.68rem;
+    font-weight: 600;
+    color: #a07a20;
+    background: #fdfaf4;
+    border: 1px solid rgba(201,168,76,0.2);
+    padding: 3px 10px;
+    border-radius: 999px;
+}
+</style>
+
+{% endblock %}

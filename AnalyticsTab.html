@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<!--
+  ╔══════════════════════════════════════════════════════════════════╗
+  ║  ALDAY DENTAL CLINIC — ANALYTICS TAB                            ║
+  ║  Drop-in addition for admin.html                                ║
+  ║                                                                  ║
+  ║  1. SIDEBAR NAV — paste inside <aside class="sidebar">          ║
+  ║     after the "Services" nav-item                               ║
+  ║                                                                  ║
+  ║  2. TAB PANEL — paste inside <div class="content">              ║
+  ║     after the closing </div> of tab-services                    ║
+  ║                                                                  ║
+  ║  3. SCRIPT — paste at the bottom, before </body>                ║
+  ║                                                                  ║
+  ║  Chart.js is already included via CDN in the snippet below.     ║
+  ║  If your project already loads Chart.js elsewhere, remove the   ║
+  ║  duplicate <script src="…chart.umd.js"> tag.                    ║
+  ╚══════════════════════════════════════════════════════════════════╝
+-->
+
+<!-- ================================================================
+     SECTION 1 — SIDEBAR NAV ITEM
+     Paste this block inside <aside class="sidebar">, after the
+     existing Services nav-item.
+     ================================================================ -->
+
+<!--
+<a class="nav-item" onclick="showTab('analytics',this)" href="#">
+    <span class="nav-icon">📈</span><span>Analytics</span>
+</a>
+-->
+
+<!-- ================================================================
+     SECTION 2 — CSS
+     Paste this <style> block anywhere inside <head> (or just before
+     the closing </head> tag).
+     ================================================================ -->
+
+<!--
+<style>
+/* ── Analytics tab layout ─────────────────────────────────── */
+.analytics-filters{display:flex;flex-direction:column;gap:8px;margin-bottom:6px;}
+.analytics-filter-select{
+    width:100%;padding:11px 16px;
+    background:var(--dark);color:var(--off-white);
+    border:1px solid rgba(201,168,76,0.18);border-radius:8px;
+    font-family:'Montserrat',sans-serif;font-size:0.78rem;font-weight:600;
+    cursor:pointer;appearance:none;outline:none;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23c9a84c' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;background-position:right 14px center;
+    transition:border-color .2s;
+}
+.analytics-filter-select:focus{border-color:var(--gold);}
+.analytics-filter-hint{font-size:0.65rem;color:var(--text-muted);margin-bottom:18px;}
+
+.a-kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px;}
+.a-kpi{
+    background:var(--white);border:1px solid rgba(201,168,76,0.12);
+    border-radius:16px;padding:18px 18px 14px;position:relative;overflow:hidden;
+    transition:transform .2s,box-shadow .2s;
+}
+.a-kpi:hover{transform:translateY(-2px);box-shadow:0 8px 32px rgba(26,18,8,.08);}
+.a-kpi-bar{position:absolute;top:0;left:0;right:0;height:3px;border-radius:16px 16px 0 0;}
+.a-kpi-label{
+    font-size:0.57rem;font-weight:700;letter-spacing:.14em;
+    color:var(--text-muted);text-transform:uppercase;margin-bottom:10px;
+}
+.a-kpi-value{
+    font-family:'Cormorant Garamond',serif;
+    font-size:2.2rem;font-weight:700;color:var(--dark);line-height:1;margin-bottom:5px;
+}
+.a-kpi-sub{font-size:0.62rem;color:var(--text-muted);}
+.a-kpi-icon{
+    position:absolute;bottom:12px;right:14px;
+    width:36px;height:36px;border-radius:10px;
+    display:flex;align-items:center;justify-content:center;font-size:1.05rem;
+}
+
+.a-row2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;}
+.a-card{
+    background:var(--white);border:1px solid rgba(201,168,76,0.12);
+    border-radius:16px;padding:20px 22px;
+}
+.a-card-title{font-size:0.8rem;font-weight:700;color:var(--dark);margin-bottom:2px;}
+.a-card-sub{font-size:0.62rem;color:var(--text-muted);margin-bottom:14px;}
+
+.a-legend{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:10px;}
+.a-legend span{display:flex;align-items:center;gap:5px;font-size:0.64rem;color:var(--text-muted);}
+.a-lsq{width:10px;height:10px;border-radius:2px;flex-shrink:0;}
+
+.a-svc-row{display:flex;align-items:center;gap:10px;margin-bottom:9px;}
+.a-svc-label{font-size:0.7rem;color:var(--dark);width:120px;flex-shrink:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.a-svc-bar-wrap{flex:1;background:#f0ead8;border-radius:4px;height:10px;overflow:hidden;}
+.a-svc-bar-fill{height:100%;border-radius:4px;transition:width .4s ease;}
+.a-svc-count{font-size:0.68rem;font-weight:700;color:var(--text-muted);width:18px;text-align:right;flex-shrink:0;}
+
+.a-funnel-row{display:flex;align-items:center;gap:12px;margin-bottom:10px;}
+.a-funnel-label{
+    font-size:0.68rem;font-weight:700;color:var(--white);
+    padding:7px 14px;border-radius:6px;min-width:120px;text-align:center;
+}
+.a-funnel-bar{height:32px;border-radius:6px;display:flex;align-items:center;padding:0 12px;min-width:60px;transition:width .4s ease;}
+.a-funnel-pct{font-size:0.68rem;font-weight:600;color:var(--text-light);}
+
+.a-time-row{display:flex;align-items:center;gap:8px;margin-bottom:8px;}
+.a-time-label{font-size:0.68rem;color:var(--dark);width:68px;flex-shrink:0;}
+.a-time-bar-wrap{flex:1;background:#f0ead8;border-radius:4px;height:10px;overflow:hidden;}
+.a-time-bar-fill{height:100%;border-radius:4px;background:var(--gold);transition:width .4s ease;}
+.a-time-count{font-size:0.68rem;font-weight:700;color:var(--text-muted);width:16px;text-align:right;flex-shrink:0;}
+
+.a-insights-title{
+    font-family:'Cormorant Garamond',serif;
+    font-size:1.15rem;font-weight:700;color:var(--dark);
+    margin:22px 0 12px;display:flex;align-items:center;gap:10px;
+}
+.a-insights-title::after{content:'';flex:1;height:1px;background:rgba(201,168,76,.18);}
+.a-insight-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;}
+.a-insight{
+    background:var(--white);border:1px solid rgba(201,168,76,.12);
+    border-radius:14px;padding:16px 18px;transition:transform .2s;
+}
+.a-insight:hover{transform:translateY(-2px);}
+.a-ins-label{
+    font-size:0.57rem;font-weight:700;letter-spacing:.12em;
+    color:var(--text-muted);text-transform:uppercase;margin-bottom:6px;
+}
+.a-ins-value{
+    font-family:'Cormorant Garamond',serif;
+    font-size:1.6rem;font-weight:700;color:var(--dark);line-height:1.2;margin-bottom:4px;
+}
+.a-ins-sub{font-size:0.62rem;color:var(--text-muted);}
+.a-ins-value.a-amber{color:var(--gold-dark);}
+.a-ins-value.a-danger{color:var(--danger);}
+.a-ins-value.a-warn{color:var(--warning);}
+
+@media(max-width:1024px){
+    .a-kpi-grid{grid-template-columns:repeat(2,1fr);}
+    .a-insight-grid{grid-template-columns:repeat(2,1fr);}
+}
+@media(max-width:768px){
+    .a-row2{grid-template-columns:1fr;}
+    .a-kpi-grid{grid-template-columns:1fr 1fr;}
+    .a-insight-grid{grid-template-columns:1fr 1fr;}
+}
+</style>
+-->
+
+<!-- ================================================================
+     SECTION 3 — TAB PANEL HTML
+     Paste inside <div class="content">, after the closing </div>
+     of id="tab-services".
+     ================================================================ -->
+
+<!--
+<div class="tab-panel" id="tab-analytics">
+
+    <!-- Filters -->
+    <div class="analytics-filters">
+        <select class="analytics-filter-select" id="aFilterTime" onchange="analyticsRender()">
+            <option value="all">All Time</option>
+            <option value="thismonth">This Month</option>
+            <option value="last3">Last 3 Months</option>
+            <option value="last6">Last 6 Months</option>
+            <option value="thisyear">This Year</option>
+        </select>
+        <select class="analytics-filter-select" id="aFilterBranch" onchange="analyticsRender()">
+            <option value="all">All Branches</option>
+            <!-- Add one <option> per branch matching your booking.branch values -->
+            <option value="Caloocan">Caloocan</option>
+            <option value="Malabon">Malabon</option>
+        </select>
+    </div>
+    <div class="analytics-filter-hint" id="aFilterHint">Showing all records</div>
+
+    <!-- KPI Row -->
+    <div class="a-kpi-grid">
+        <div class="a-kpi">
+            <div class="a-kpi-bar" style="background:var(--gold);"></div>
+            <div class="a-kpi-label">Total appointments</div>
+            <div class="a-kpi-value" id="aKpiTotal">0</div>
+            <div class="a-kpi-sub" id="aKpiTotalSub">—</div>
+            <div class="a-kpi-icon" style="background:rgba(201,168,76,.1);">📅</div>
+        </div>
+        <div class="a-kpi">
+            <div class="a-kpi-bar" style="background:var(--success);"></div>
+            <div class="a-kpi-label">Completion rate</div>
+            <div class="a-kpi-value" id="aKpiComp">0%</div>
+            <div class="a-kpi-sub" id="aKpiCompSub">—</div>
+            <div class="a-kpi-icon" style="background:rgba(39,174,96,.1);">✅</div>
+        </div>
+        <div class="a-kpi">
+            <div class="a-kpi-bar" style="background:var(--danger);"></div>
+            <div class="a-kpi-label">Cancellation rate</div>
+            <div class="a-kpi-value" id="aKpiCancel">0%</div>
+            <div class="a-kpi-sub" id="aKpiCancelSub">—</div>
+            <div class="a-kpi-icon" style="background:rgba(192,57,43,.1);">✕</div>
+        </div>
+        <div class="a-kpi">
+            <div class="a-kpi-bar" style="background:var(--info);"></div>
+            <div class="a-kpi-label">Total revenue</div>
+            <div class="a-kpi-value" id="aKpiRev" style="font-size:1.5rem;">₱0</div>
+            <div class="a-kpi-sub">From paid transactions</div>
+            <div class="a-kpi-icon" style="background:rgba(41,128,185,.1);">💰</div>
+        </div>
+    </div>
+
+    <!-- Row: Monthly Appointments + Top Services -->
+    <div class="a-row2">
+        <div class="a-card">
+            <div class="a-card-title">Monthly appointments</div>
+            <div class="a-card-sub">Bookings by month and status</div>
+            <div class="a-legend">
+                <span><span class="a-lsq" style="background:#c9a84c;"></span>Pending</span>
+                <span><span class="a-lsq" style="background:#27ae60;"></span>Confirmed</span>
+                <span><span class="a-lsq" style="background:#2980b9;"></span>Done</span>
+                <span><span class="a-lsq" style="background:#e74c3c;"></span>Cancelled</span>
+            </div>
+            <div style="position:relative;height:220px;">
+                <canvas id="aMonthlyChart" role="img" aria-label="Stacked bar chart of monthly appointments by status">Monthly appointment counts by status.</canvas>
+            </div>
+        </div>
+        <div class="a-card">
+            <div class="a-card-title">Top services</div>
+            <div class="a-card-sub">Bookings by service type</div>
+            <div id="aSvcList" style="margin-top:6px;"></div>
+        </div>
+    </div>
+
+    <!-- Row: Revenue Trend + Payment Methods -->
+    <div class="a-row2">
+        <div class="a-card">
+            <div class="a-card-title">Revenue trend</div>
+            <div class="a-card-sub">Monthly revenue from paid transactions</div>
+            <div class="a-legend">
+                <span><span class="a-lsq" style="background:#27ae60;"></span>Revenue</span>
+            </div>
+            <div style="position:relative;height:190px;">
+                <canvas id="aRevChart" role="img" aria-label="Line chart of monthly revenue">Monthly revenue trend.</canvas>
+            </div>
+        </div>
+        <div class="a-card">
+            <div class="a-card-title">Payment methods</div>
+            <div class="a-card-sub">Share of paid transactions</div>
+            <div class="a-legend" id="aMethLeg"></div>
+            <div style="position:relative;height:190px;">
+                <canvas id="aMethChart" role="img" aria-label="Doughnut chart of payment methods">Payment method breakdown.</canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Row: Funnel + Busiest Time Slots -->
+    <div class="a-row2">
+        <div class="a-card">
+            <div class="a-card-title">Appointment funnel</div>
+            <div class="a-card-sub">Conversion from booking to completion</div>
+            <div id="aFunnelWrap" style="margin-top:10px;"></div>
+        </div>
+        <div class="a-card">
+            <div class="a-card-title">Busiest time slots</div>
+            <div class="a-card-sub">Confirmed appointments by hour</div>
+            <div id="aTimeWrap" style="margin-top:10px;"></div>
+        </div>
+    </div>
+
+    <!-- Key Insights -->
+    <div class="a-insights-title">Key Insights</div>
+    <div class="a-insight-grid">
+        <div class="a-insight">
+            <div class="a-ins-label">Most popular service</div>
+            <div class="a-ins-value a-amber" id="aISvc">—</div>
+            <div class="a-ins-sub" id="aISvcSub">—</div>
+        </div>
+        <div class="a-insight">
+            <div class="a-ins-label">Busiest day</div>
+            <div class="a-ins-value a-amber" id="aIDay">—</div>
+            <div class="a-ins-sub" id="aIDaySub">—</div>
+        </div>
+        <div class="a-insight">
+            <div class="a-ins-label">Avg. revenue / visit</div>
+            <div class="a-ins-value a-amber" id="aIAvg">₱0</div>
+            <div class="a-ins-sub" id="aIAvgSub">—</div>
+        </div>
+        <div class="a-insight">
+            <div class="a-ins-label">Outstanding balance</div>
+            <div class="a-ins-value a-danger" id="aIBal">₱0</div>
+            <div class="a-ins-sub" id="aIBalSub">—</div>
+        </div>
+        <div class="a-insight">
+            <div class="a-ins-label">Pending (needs action)</div>
+            <div class="a-ins-value a-warn" id="aIPend">0</div>
+            <div class="a-ins-sub">Awaiting confirmation</div>
+        </div>
+        <div class="a-insight">
+            <div class="a-ins-label">Best month (revenue)</div>
+            <div class="a-ins-value a-amber" id="aIBestM">—</div>
+            <div class="a-ins-sub" id="aIBestMSub">—</div>
+        </div>
+    </div>
+
+</div><!-- end tab-analytics -->
+-->
+
+<!-- ================================================================
+     SECTION 4 — JAVASCRIPT
+     Paste at the bottom of the file, just before </body>.
+     If Chart.js is already loaded in your project, remove the
+     first <script src> line.
+     ================================================================ -->
+
+<!--
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+(function(){
+    // ── Data injected from Flask ──────────────────────────────────
+    // Replace these two lines with your Jinja template variables:
+    //   const A_BOOKINGS = {{ bookings | tojson }};
+    //   const A_PAYMENTS = {{ payments | tojson }};
+    //
+    // Each booking object must have:
+    //   { first_name, last_name, status, service, branch, date, time, notes }
+    //   date format: "YYYY-MM-DD"
+    //   time format: "9:00 AM"  (must match TIME_SLOTS below)
+    //   status: "pending" | "confirmed" | "done" | "cancelled"
+    //
+    // Each payment object must have:
+    //   { patient_name, service, amount, balance, method, payment_status, date }
+    //   method: "Cash" | "GCash" | "Card"
+    //   payment_status: "paid" | "partial" | "unpaid"
+
+    const A_BOOKINGS = {{ bookings | tojson }};
+    const A_PAYMENTS = {{ payments | tojson }};
+
+    // ── Constants ─────────────────────────────────────────────────
+    const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun",
+                    "Jul","Aug","Sep","Oct","Nov","Dec"];
+    const DAYS   = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+    const TIME_SLOTS = [
+        "9:00 AM","10:00 AM","11:00 AM","1:00 PM",
+        "2:00 PM","3:00 PM","4:00 PM","5:00 PM"
+    ];
+    const SVC_COLORS = [
+        "#c9a84c","#27ae60","#2980b9","#e67e22",
+        "#8e44ad","#e74c3c","#16a085","#d35400"
+    ];
+    const STATUS_COLORS = {
+        pending:"#c9a84c", confirmed:"#27ae60",
+        done:"#2980b9",    cancelled:"#e74c3c"
+    };
+    const METH_COLORS = ["#27ae60","#2980b9","#8e44ad"];
+
+    // ── Chart instances (destroyed on re-render) ──────────────────
+    let aMonthlyChart = null;
+    let aRevChart     = null;
+    let aMethChart    = null;
+
+    // ── Helpers ───────────────────────────────────────────────────
+    function fmtPHP(v){ return "₱" + Math.round(v).toLocaleString("en-PH"); }
+
+    function monthKey(dateStr){
+        // dateStr: "YYYY-MM-DD"  returns "YYYY-MM"
+        return dateStr.slice(0, 7);
+    }
+    function monthLabel(key){
+        const [y, m] = key.split("-");
+        return MONTHS[+m - 1] + " " + y.slice(2);
+    }
+
+    // ── Filter logic ──────────────────────────────────────────────
+    function filterData(){
+        const tf = document.getElementById("aFilterTime").value;
+        const br = document.getElementById("aFilterBranch").value;
+        const now = new Date();
+
+        function inWindow(dateStr){
+            if(tf === "all") return true;
+            const d = new Date(dateStr);
+            if(tf === "thismonth")
+                return d.getMonth() === now.getMonth() &&
+                       d.getFullYear() === now.getFullYear();
+            const cutoff = new Date(now);
+            if(tf === "last3")  cutoff.setMonth(cutoff.getMonth() - 3);
+            if(tf === "last6")  cutoff.setMonth(cutoff.getMonth() - 6);
+            if(tf === "thisyear") return d.getFullYear() === now.getFullYear();
+            return d >= cutoff;
+        }
+
+        const bs = A_BOOKINGS.filter(b =>
+            (br === "all" || b.branch === br) && inWindow(b.date)
+        );
+        const ps = A_PAYMENTS.filter(p => inWindow(p.date));
+
+        const hints = {
+            all:"Showing all records", thismonth:"Showing this month",
+            last3:"Showing last 3 months", last6:"Showing last 6 months",
+            thisyear:"Showing this year"
+        };
+        const branchStr = br === "all" ? "" : " · " + br + " branch";
+        document.getElementById("aFilterHint").textContent =
+            hints[tf] + branchStr;
+
+        return { bs, ps };
+    }
+
+    // ── Main render ───────────────────────────────────────────────
+    function analyticsRender(){
+        const { bs, ps } = filterData();
+
+        // ── KPIs ─────────────────────────────────────────────────
+        const total     = bs.length;
+        const done      = bs.filter(b => b.status === "done").length;
+        const confirmed = bs.filter(b => b.status === "confirmed").length;
+        const cancelled = bs.filter(b => b.status === "cancelled").length;
+        const pending   = bs.filter(b => b.status === "pending").length;
+
+        const paidTx    = ps.filter(p => p.payment_status === "paid");
+        const totalRev  = paidTx.reduce((s, p) => s + (parseFloat(p.amount) || 0), 0);
+        const totalBal  = ps.reduce((s, p) => s + (parseFloat(p.balance) || 0), 0);
+
+        document.getElementById("aKpiTotal").textContent    = total;
+        document.getElementById("aKpiTotalSub").textContent = pending + " pending";
+
+        const compRate   = total ? Math.round((done + confirmed) / total * 100) : 0;
+        const cancelRate = total ? Math.round(cancelled / total * 100) : 0;
+        document.getElementById("aKpiComp").textContent     = compRate + "%";
+        document.getElementById("aKpiCompSub").textContent  = done + " done, " + confirmed + " confirmed";
+        document.getElementById("aKpiCancel").textContent   = cancelRate + "%";
+        document.getElementById("aKpiCancelSub").textContent= "Cancelled appointments";
+        document.getElementById("aKpiRev").textContent      = fmtPHP(totalRev);
+
+        // ── Monthly stacked bar chart ─────────────────────────────
+        const allMonthKeys = [
+            ...new Set(bs.map(b => monthKey(b.date)))
+        ].sort();
+        const mLabels    = allMonthKeys.map(monthLabel);
+        const statusList = ["pending","confirmed","done","cancelled"];
+        const datasets   = statusList.map(st => ({
+            label: st.charAt(0).toUpperCase() + st.slice(1),
+            data: allMonthKeys.map(k =>
+                bs.filter(b => monthKey(b.date) === k && b.status === st).length
+            ),
+            backgroundColor: STATUS_COLORS[st],
+            borderRadius: 3,
+            stack: "s"
+        }));
+
+        if(aMonthlyChart){ aMonthlyChart.destroy(); }
+        aMonthlyChart = new Chart(document.getElementById("aMonthlyChart"), {
+            type: "bar",
+            data: { labels: mLabels, datasets },
+            options: {
+                responsive: true, maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    x: { stacked: true,
+                         ticks: { color:"#9a8a72", font:{size:11}, autoSkip:false, maxRotation:45 },
+                         grid:  { display: false } },
+                    y: { stacked: true,
+                         ticks: { color:"#9a8a72", font:{size:11}, stepSize:1 },
+                         grid:  { color:"rgba(0,0,0,0.05)" },
+                         beginAtZero: true }
+                }
+            }
+        });
+
+        // ── Revenue line chart ────────────────────────────────────
+        const revByMonth = {};
+        paidTx.forEach(p => {
+            const k = monthKey(p.date);
+            revByMonth[k] = (revByMonth[k] || 0) + (parseFloat(p.amount) || 0);
+        });
+        const revMonthKeys = [...new Set(ps.map(p => monthKey(p.date)))].sort();
+        const revLabels    = revMonthKeys.map(monthLabel);
+
+        if(aRevChart){ aRevChart.destroy(); }
+        aRevChart = new Chart(document.getElementById("aRevChart"), {
+            type: "line",
+            data: {
+                labels: revLabels,
+                datasets: [{
+                    label: "Revenue",
+                    data: revMonthKeys.map(k => revByMonth[k] || 0),
+                    borderColor: "#27ae60",
+                    backgroundColor: "rgba(39,174,96,0.08)",
+                    fill: true, tension: 0.4,
+                    pointBackgroundColor: "#27ae60",
+                    pointRadius: 4, borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true, maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    x: { ticks: { color:"#9a8a72", font:{size:11}, autoSkip:false, maxRotation:45 },
+                         grid: { display: false } },
+                    y: { ticks: { color:"#9a8a72", font:{size:11},
+                                  callback: v => "₱" + Math.round(v / 1000) + "k" },
+                         grid: { color:"rgba(0,0,0,0.05)" },
+                         beginAtZero: true }
+                }
+            }
+        });
+
+        // ── Payment methods donut ─────────────────────────────────
+        const methNames   = ["Cash","GCash","Card"];
+        const methAmounts = methNames.map(m =>
+            paidTx.filter(p => p.method === m)
+                   .reduce((s, p) => s + (parseFloat(p.amount) || 0), 0)
+        );
+        document.getElementById("aMethLeg").innerHTML = methNames.map((l, i) =>
+            `<span><span class="a-lsq" style="background:${METH_COLORS[i]};"></span>${l}</span>`
+        ).join("");
+
+        if(aMethChart){ aMethChart.destroy(); }
+        aMethChart = new Chart(document.getElementById("aMethChart"), {
+            type: "doughnut",
+            data: {
+                labels: methNames,
+                datasets: [{
+                    data: methAmounts,
+                    backgroundColor: METH_COLORS,
+                    borderWidth: 2, borderColor: "#fff"
+                }]
+            },
+            options: {
+                responsive: true, maintainAspectRatio: false,
+                cutout: "62%",
+                plugins: { legend: { display: false } }
+            }
+        });
+
+        // ── Top services bar list ─────────────────────────────────
+        const svcMap = {};
+        bs.forEach(b => { svcMap[b.service] = (svcMap[b.service] || 0) + 1; });
+        const svcSorted = Object.entries(svcMap).sort((a, b) => b[1] - a[1]).slice(0, 6);
+        const maxSvc    = svcSorted[0] ? svcSorted[0][1] : 1;
+        document.getElementById("aSvcList").innerHTML = svcSorted.map((e, i) => `
+            <div class="a-svc-row">
+                <div class="a-svc-label" title="${e[0]}">${e[0]}</div>
+                <div class="a-svc-bar-wrap">
+                    <div class="a-svc-bar-fill"
+                         style="width:${Math.round(e[1]/maxSvc*100)}%;background:${SVC_COLORS[i]};"></div>
+                </div>
+                <div class="a-svc-count">${e[1]}</div>
+            </div>`).join("");
+
+        // ── Appointment funnel ────────────────────────────────────
+        const funnelData = [
+            { label:"Total Booked", color:"#c9a84c", n:total,
+              pct:100 },
+            { label:"Confirmed",    color:"#27ae60", n:confirmed + done,
+              pct: total ? Math.round((confirmed + done) / total * 100) : 0 },
+            { label:"Completed",    color:"#2980b9", n:done,
+              pct: total ? Math.round(done / total * 100) : 0 }
+        ];
+        document.getElementById("aFunnelWrap").innerHTML = funnelData.map(f => `
+            <div class="a-funnel-row">
+                <div class="a-funnel-label" style="background:${f.color};">${f.label}</div>
+                <div class="a-funnel-bar"
+                     style="background:${f.color}22;width:${Math.max(f.pct, 8)}%;">
+                    <span class="a-funnel-pct">${f.n} (${f.pct}%)</span>
+                </div>
+            </div>`).join("");
+
+        // ── Busiest time slots ────────────────────────────────────
+        const timeMap = {};
+        bs.filter(b => b.status === "confirmed" || b.status === "done")
+          .forEach(b => { timeMap[b.time] = (timeMap[b.time] || 0) + 1; });
+        const maxT = Math.max(...TIME_SLOTS.map(t => timeMap[t] || 0), 1);
+        document.getElementById("aTimeWrap").innerHTML = TIME_SLOTS.map(t => `
+            <div class="a-time-row">
+                <div class="a-time-label">${t}</div>
+                <div class="a-time-bar-wrap">
+                    <div class="a-time-bar-fill"
+                         style="width:${Math.round((timeMap[t]||0)/maxT*100)}%;"></div>
+                </div>
+                <div class="a-time-count">${timeMap[t] || 0}</div>
+            </div>`).join("");
+
+        // ── Key insights ──────────────────────────────────────────
+        // Most popular service
+        const topSvc = svcSorted[0];
+        document.getElementById("aISvc").textContent    = topSvc ? topSvc[0] : "—";
+        document.getElementById("aISvcSub").textContent = topSvc ? topSvc[1] + " bookings" : "—";
+
+        // Busiest day of week
+        const dayMap = {};
+        bs.forEach(b => {
+            const d = DAYS[new Date(b.date).getDay()];
+            dayMap[d] = (dayMap[d] || 0) + 1;
+        });
+        const topDay = Object.entries(dayMap).sort((a, b) => b[1] - a[1])[0];
+        document.getElementById("aIDay").textContent    = topDay ? topDay[0] : "—";
+        document.getElementById("aIDaySub").textContent = topDay ? topDay[1] + " appointments" : "—";
+
+        // Avg revenue per paid visit
+        const avgRev = paidTx.length ? Math.round(totalRev / paidTx.length) : 0;
+        document.getElementById("aIAvg").textContent    = fmtPHP(avgRev);
+        document.getElementById("aIAvgSub").textContent = paidTx.length + " paid visits";
+
+        // Outstanding balance
+        const balPatients = ps.filter(p => (parseFloat(p.balance) || 0) > 0).length;
+        document.getElementById("aIBal").textContent    = fmtPHP(totalBal);
+        document.getElementById("aIBalSub").textContent =
+            balPatients + " patient" + (balPatients !== 1 ? "s" : "") + " with balance";
+
+        // Pending count
+        document.getElementById("aIPend").textContent = pending;
+
+        // Best revenue month
+        const revMonthMap = {};
+        paidTx.forEach(p => {
+            const k = monthKey(p.date);
+            revMonthMap[k] = (revMonthMap[k] || 0) + (parseFloat(p.amount) || 0);
+        });
+        const bestM = Object.entries(revMonthMap).sort((a, b) => b[1] - a[1])[0];
+        if(bestM){
+            document.getElementById("aIBestM").textContent    = monthLabel(bestM[0]);
+            document.getElementById("aIBestMSub").textContent = fmtPHP(bestM[1]);
+        } else {
+            document.getElementById("aIBestM").textContent    = "—";
+            document.getElementById("aIBestMSub").textContent = "—";
+        }
+    }
+
+    // Expose so inline onchange="analyticsRender()" works
+    window.analyticsRender = analyticsRender;
+
+    // Auto-run when the Analytics tab is first shown
+    // Patch showTab to trigger a render on first visit
+    const _origShowTab = window.showTab;
+    window.showTab = function(name, el){
+        _origShowTab(name, el);
+        if(name === "analytics"){ analyticsRender(); }
+    };
+
+})();
+</script>
+-->

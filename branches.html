@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}Branches – Alday Dental Clinic{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+    <h1>Our <span class="gold">Branches</span></h1>
+    <p>FIND A CLINIC NEAR YOU</p>
+</section>
+
+<section class="branches-section">
+    <div class="branches-grid">
+
+        <!-- Main Branch -->
+        <div class="branch-card scroll-reveal">
+            <div class="branch-img">
+                <img src="{{ url_for('static', filename='images/clinicmainbranch.jpg') }}"
+                     alt="Main Branch"
+                     onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                <div class="branch-img-fallback"></div>
+            </div>
+            <div class="branch-info">
+                <h3>Main Branch</h3>
+                <p>
+                    <svg class="icon" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                    187 Union St., Balayan, Batangas
+                </p>
+                <p>
+                    <svg class="icon" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 01-2.18 2A19.79 19.79 0 0113.19 19a19.5 19.5 0 01-5-5 19.79 19.79 0 01-3.07-8.68A2 2 0 017 3.34h3a2 2 0 012 1.72c.13.96.36 1.9.7 2.81a2 2 0 01-.45 2.11L11.09 10.9a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.9.34 1.85.57 2.81.7A2 2 0 0122 16.92z"/></svg>
+                    0916-787-0278 | 0977-227-0278
+                </p>
+                <p>
+                    <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+                    Mon–Sat: 9:00 AM – 6:00 PM
+                </p>
+                <span class="branch-tag">MAIN BRANCH</span>
+            </div>
+        </div>
+
+        <!-- Sambat Branch -->
+        <div class="branch-card scroll-reveal">
+            <div class="branch-img">
+                <img src="{{ url_for('static', filename='images/SambatBranch.png') }}"
+                     alt="Sambat Branch"
+                     onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                <div class="branch-img-fallback"></div>
+            </div>
+            <div class="branch-info">
+                <h3>Sambat, Balayan, Batangas Branch</h3>
+                <p>
+                    <svg class="icon" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                    Sambat, Balayan, Batangas
+                </p>
+                <p>
+                    <svg class="icon" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 01-2.18 2A19.79 19.79 0 0113.19 19a19.5 19.5 0 01-5-5 19.79 19.79 0 01-3.07-8.68A2 2 0 017 3.34h3a2 2 0 012 1.72c.13.96.36 1.9.7 2.81a2 2 0 01-.45 2.11L11.09 10.9a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.9.34 1.85.57 2.81.7A2 2 0 0122 16.92z"/></svg>
+                    0916-787-0278
+                </p>
+                <p>
+                    <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+                    Mon–Sat: 9:00 AM – 6:00 PM
+                </p>
+                <span class="branch-tag">BRANCH</span>
+            </div>
+        </div>
+
+        <!-- Coming Soon -->
+        <div class="branch-card scroll-reveal">
+            <div class="branch-img">
+                <img src="{{ url_for('static', filename='images/coming-soon.jpg') }}"
+                     alt="Coming Soon"
+                     onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                <div class="branch-img-fallback">✨</div>
+            </div>
+            <div class="branch-info">
+                <h3>Coming Soon</h3>
+                <p>We are expanding! Stay tuned for our newest branch opening soon in your area.</p>
+                <p>
+                    <svg class="icon" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 01-2.18 2A19.79 19.79 0 0113.19 19a19.5 19.5 0 01-5-5 19.79 19.79 0 01-3.07-8.68A2 2 0 017 3.34h3a2 2 0 012 1.72c.13.96.36 1.9.7 2.81a2 2 0 01-.45 2.11L11.09 10.9a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.9.34 1.85.57 2.81.7A2 2 0 0122 16.92z"/></svg>
+                    Contact us for updates
+                </p>
+                <span class="branch-tag">COMING SOON</span>
+            </div>
+        </div>
+
+    </div>
+</section>
+{% endblock %}

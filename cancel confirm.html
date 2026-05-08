@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Cancel Appointment – Alday Dental Clinic{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+    <h1>Cancel Your <span class="gold">Appointment</span></h1>
+    <p>PLEASE REVIEW YOUR APPOINTMENT DETAILS BEFORE CANCELLING</p>
+</section>
+
+<section class="form-section scroll-reveal">
+    <div style="max-width:500px;margin:0 auto;background:var(--white);border:1.5px solid var(--border);
+        border-radius:20px;padding:50px;text-align:center;">
+
+        <div style="font-size:3rem;margin-bottom:16px;">🦷</div>
+        <h2 style="font-family:'Cormorant Garamond',serif;font-size:1.8rem;font-weight:700;
+            color:var(--dark);margin-bottom:8px;">
+            Cancel Appointment?
+        </h2>
+        <div style="width:36px;height:2px;background:#c9a84c;border-radius:2px;margin:0 auto 24px;"></div>
+
+        <!-- Appointment Summary -->
+        <div style="background:#fdfaf4;border:1.5px solid rgba(201,168,76,0.2);border-radius:14px;
+            padding:24px;margin-bottom:28px;text-align:left;">
+            <div style="display:flex;flex-direction:column;gap:10px;">
+                <div style="display:flex;justify-content:space-between;font-size:0.82rem;
+                    border-bottom:1px solid rgba(201,168,76,0.1);padding-bottom:10px;">
+                    <span style="color:#6b5c3e;">Patient</span>
+                    <strong>{{ booking.first_name }} {{ booking.last_name }}</strong>
+                </div>
+                <div style="display:flex;justify-content:space-between;font-size:0.82rem;
+                    border-bottom:1px solid rgba(201,168,76,0.1);padding-bottom:10px;">
+                    <span style="color:#6b5c3e;">Branch</span>
+                    <strong>{{ booking.branch }}</strong>
+                </div>
+                <div style="display:flex;justify-content:space-between;font-size:0.82rem;
+                    border-bottom:1px solid rgba(201,168,76,0.1);padding-bottom:10px;">
+                    <span style="color:#6b5c3e;">Service</span>
+                    <strong>{{ booking.service }}</strong>
+                </div>
+                <div style="display:flex;justify-content:space-between;font-size:0.82rem;
+                    border-bottom:1px solid rgba(201,168,76,0.1);padding-bottom:10px;">
+                    <span style="color:#6b5c3e;">Date</span>
+                    <strong>{{ booking.date }}</strong>
+                </div>
+                <div style="display:flex;justify-content:space-between;font-size:0.82rem;">
+                    <span style="color:#6b5c3e;">Time</span>
+                    <strong>{{ booking.time }}</strong>
+                </div>
+            </div>
+        </div>
+
+        <p style="font-size:0.78rem;color:#c0392b;margin-bottom:24px;">
+            ⚠️ This action cannot be undone. You will receive a confirmation SMS once cancelled.
+        </p>
+
+        <div style="display:flex;flex-direction:column;gap:12px;">
+            <form method="POST" action="/cancel/{{ token }}/confirm">
+                <button type="submit"
+                    style="width:100%;background:#c0392b;color:#fff;border:none;
+                    font-family:'Montserrat',sans-serif;font-size:0.78rem;font-weight:700;
+                    letter-spacing:0.1em;padding:15px;border-radius:50px;cursor:pointer;
+                    text-transform:uppercase;transition:background 0.2s;"
+                    onmouseover="this.style.background='#a93226'"
+                    onmouseout="this.style.background='#c0392b'">
+                    Yes, Cancel My Appointment
+                </button>
+            </form>
+            <a href="{{ url_for('book') }}"
+                style="display:block;width:100%;background:none;border:1.5px solid rgba(201,168,76,0.4);
+                color:#6b5c3e;font-family:'Montserrat',sans-serif;font-size:0.78rem;font-weight:600;
+                padding:15px;border-radius:50px;text-decoration:none;text-align:center;
+                box-sizing:border-box;transition:all 0.2s;"
+                onmouseover="this.style.borderColor='#c9a84c';this.style.color='#a07830'"
+                onmouseout="this.style.borderColor='rgba(201,168,76,0.4)';this.style.color='#6b5c3e'">
+                Keep My Appointment
+            </a>
+        </div>
+
+    </div>
+</section>
+{% endblock %}

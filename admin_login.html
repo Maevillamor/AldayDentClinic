@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login – Alday Dental Clinic</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,400&family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --gold: #c9a84c; --gold-light: #e6c97a; --gold-dark: #a07830;
+            --dark: #1a1208; --off-white: #fdfaf4;
+            --border: rgba(201,168,76,0.25); --text-light: #6b5c3e;
+        }
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background: var(--dark);
+            min-height: 100vh;
+            display: flex; align-items: center; justify-content: center;
+            overflow: hidden; position: relative;
+        }
+        .bg-svg { position: absolute; inset: 0; pointer-events: none; }
+        .login-card {
+            background: var(--off-white);
+            border-radius: 24px; padding: 52px 44px;
+            width: 100%; max-width: 420px;
+            position: relative; z-index: 1;
+            box-shadow: 0 40px 100px rgba(0,0,0,0.5);
+            border: 1px solid var(--border);
+        }
+        .login-logo { text-align: center; margin-bottom: 32px; }
+        .login-logo img { width: 150px; height: auto; object-fit: contain; }
+        .logo-fallback { display: none; flex-direction: column; align-items: center; }
+        .logo-name { font-family: 'Cormorant Garamond', serif; font-size: 1.8rem; font-weight: 700; font-style: italic; color: var(--dark); }
+        .logo-sub { font-size: 0.52rem; font-weight: 700; letter-spacing: 0.2em; color: var(--gold-dark); text-transform: uppercase; }
+        .login-heading { text-align: center; margin-bottom: 8px; }
+        .login-heading h2 { font-family: 'Cormorant Garamond', serif; font-size: 1.5rem; font-weight: 700; color: var(--dark); }
+        .login-heading p { font-size: 0.68rem; color: var(--text-light); letter-spacing: 0.12em; text-transform: uppercase; margin-top: 4px; }
+        .gold-line { width: 36px; height: 2px; background: var(--gold); margin: 16px auto 28px; border-radius: 2px; }
+        .form-group { margin-bottom: 18px; }
+        .form-group label { display: block; font-size: 0.65rem; font-weight: 700; letter-spacing: 0.14em; color: var(--text-light); text-transform: uppercase; margin-bottom: 8px; }
+        .form-group input { width: 100%; padding: 13px 16px; border: 1.5px solid var(--border); border-radius: 10px; background: #fff; font-family: 'Montserrat', sans-serif; font-size: 0.85rem; color: var(--dark); outline: none; transition: border-color 0.25s, box-shadow 0.25s; }
+        .form-group input:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(201,168,76,0.12); }
+        .btn-login { width: 100%; background: var(--gold); color: var(--dark); border: none; font-family: 'Montserrat', sans-serif; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; padding: 15px; border-radius: 50px; cursor: pointer; transition: all 0.25s; margin-top: 8px; }
+        .btn-login:hover { background: var(--gold-light); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(201,168,76,0.3); }
+        .error-msg { background: rgba(231,76,60,0.1); border: 1px solid rgba(231,76,60,0.3); color: #c0392b; font-size: 0.75rem; padding: 10px 14px; border-radius: 8px; margin-bottom: 18px; text-align: center; }
+        .back-link { text-align: center; margin-top: 20px; }
+        .back-link a { font-size: 0.72rem; color: var(--text-light); text-decoration: none; letter-spacing: 0.05em; transition: color 0.2s; }
+        .back-link a:hover { color: var(--gold-dark); }
+    </style>
+</head>
+<body>
+    <svg class="bg-svg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+        <path d="M-100,200 Q200,100 500,250 T1100,200 T1600,250" stroke="#c9a84c" stroke-width="0.8" fill="none" opacity="0.15"/>
+        <path d="M-100,400 Q300,280 600,380 T1200,340 T1600,380" stroke="#c9a84c" stroke-width="0.6" fill="none" opacity="0.1"/>
+        <path d="M300,0 Q400,200 350,450 T400,900" stroke="#c9a84c" stroke-width="0.5" fill="none" opacity="0.1"/>
+    </svg>
+    <div class="login-card">
+        <div class="login-logo">
+            <img src="/static/images/Logo1.0.png" alt="Alday Dental" onerror="this.style.display='none'; document.querySelector('.logo-fallback').style.display='flex'">
+            <div class="logo-fallback">
+                <span class="logo-name">Alday</span>
+                <span class="logo-sub">Dental Clinic</span>
+            </div>
+        </div>
+        <div class="login-heading">
+            <h2>Admin Panel</h2>
+            <p>Sign in to your dashboard</p>
+        </div>
+        <div class="gold-line"></div>
+        {% if error %}
+        <div class="error-msg">{{ error }}</div>
+        {% endif %}
+        <form method="POST" action="/admin/login">
+            <div class="form-group">
+                <label>Username</label>
+                <input type="text" name="username" placeholder="Enter username" required autofocus>
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" name="password" placeholder="Enter password" required>
+            </div>
+            <button type="submit" class="btn-login">Sign In</button>
+        </form>
+        <div class="back-link"><a href="/">← Back to Website</a></div>
+    </div>
+</body>
+</html>

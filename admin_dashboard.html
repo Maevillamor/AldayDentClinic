@@ -1,0 +1,1428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard – Alday Dental Clinic</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,400&family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+    <style>
+        :root {
+            --gold:#c9a84c;--gold-light:#e6c97a;--gold-dark:#a07830;
+            --dark:#1a1208;--dark2:#2a1e0e;
+            --off-white:#fdfaf4;--white:#fff;
+            --border:rgba(201,168,76,0.2);--border2:rgba(201,168,76,0.1);
+            --text-light:#6b5c3e;--text-muted:#9a8a72;
+            --sidebar-w:260px;--bg:#f0ead8;
+            --success:#27ae60;--warning:#e67e22;--danger:#c0392b;--info:#2980b9;
+        }
+        *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+        body{font-family:'Montserrat',sans-serif;background:var(--bg);color:var(--dark);display:flex;min-height:100vh;}
+
+        /* SIDEBAR */
+        .sidebar{width:var(--sidebar-w);background:var(--dark);min-height:100vh;position:fixed;top:0;left:0;display:flex;flex-direction:column;border-right:1px solid rgba(201,168,76,0.15);z-index:100;}
+        .sidebar-logo{padding:22px 24px;border-bottom:1px solid rgba(201,168,76,0.12);display:flex;align-items:center;gap:10px;}
+        .logo-tooth{width:34px;height:34px;flex-shrink:0;}
+        .sidebar-logo-name{font-family:'Cormorant Garamond',serif;font-size:1.25rem;font-weight:700;font-style:italic;color:var(--white);line-height:1;}
+        .sidebar-logo-sub{font-size:0.42rem;font-weight:700;letter-spacing:0.2em;color:var(--gold);text-transform:uppercase;display:block;margin-top:2px;}
+        .sidebar-section{font-size:0.52rem;font-weight:700;letter-spacing:0.2em;color:rgba(255,255,255,0.25);text-transform:uppercase;padding:20px 24px 6px;}
+        .nav-item{display:flex;align-items:center;gap:12px;padding:11px 24px;cursor:pointer;font-size:0.73rem;font-weight:600;color:rgba(255,255,255,0.5);border-left:3px solid transparent;transition:all 0.2s;text-decoration:none;}
+        .nav-item:hover{color:rgba(255,255,255,0.85);background:rgba(255,255,255,0.04);}
+        .nav-item.active{color:var(--gold);border-left-color:var(--gold);background:rgba(201,168,76,0.07);}
+        .nav-icon{font-size:1rem;width:20px;text-align:center;flex-shrink:0;}
+        .nav-badge{margin-left:auto;background:var(--gold);color:var(--dark);font-size:0.55rem;font-weight:800;padding:2px 7px;border-radius:20px;min-width:18px;text-align:center;}
+        .sidebar-footer{margin-top:auto;padding:16px 24px;border-top:1px solid rgba(201,168,76,0.1);}
+        .sidebar-time{font-size:0.65rem;color:rgba(255,255,255,0.25);margin-bottom:10px;display:flex;align-items:center;gap:6px;}
+        .logout-btn{display:flex;align-items:center;gap:10px;font-size:0.7rem;font-weight:600;color:rgba(255,255,255,0.35);text-decoration:none;transition:color 0.2s;}
+        .logout-btn:hover{color:#e74c3c;}
+
+        /* MAIN */
+        .main{margin-left:var(--sidebar-w);flex:1;display:flex;flex-direction:column;}
+        .topbar{background:var(--white);padding:0 32px;height:64px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(201,168,76,0.12);position:sticky;top:0;z-index:50;box-shadow:0 1px 12px rgba(26,18,8,0.04);}
+        .topbar-left{display:flex;align-items:center;gap:16px;}
+        .topbar-title{font-family:'Cormorant Garamond',serif;font-size:1.4rem;font-weight:700;color:var(--dark);}
+        .topbar-date{font-size:0.68rem;color:var(--text-muted);border-left:1px solid var(--border);padding-left:14px;}
+        .topbar-right{display:flex;align-items:center;gap:12px;position:relative;}
+        .notif-btn{position:relative;background:none;border:1.5px solid var(--border);border-radius:10px;width:38px;height:38px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:1rem;transition:all 0.2s;}
+        .notif-btn:hover{border-color:var(--gold);background:rgba(201,168,76,0.06);}
+        .notif-dot{position:absolute;top:6px;right:7px;width:7px;height:7px;background:var(--gold);border-radius:50%;border:1.5px solid var(--white);}
+        .admin-chip{display:flex;align-items:center;gap:8px;background:var(--dark);color:var(--gold);font-size:0.65rem;font-weight:700;letter-spacing:0.08em;padding:7px 14px;border-radius:50px;text-transform:uppercase;}
+        .admin-avatar{width:22px;height:22px;background:var(--gold);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.65rem;color:var(--dark);font-weight:800;}
+
+        .content{padding:28px 32px;flex:1;}
+        .tab-panel{display:none;animation:fadeUp 0.28s ease both;}
+        .tab-panel.active{display:block;}
+        @keyframes fadeUp{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+
+        /* STAT CARDS */
+        .stats-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-bottom:24px;}
+        .stat-card{background:var(--white);border-radius:16px;padding:20px 20px 16px;border:1px solid rgba(201,168,76,0.12);position:relative;overflow:hidden;transition:all 0.25s;cursor:default;}
+        .stat-card:hover{transform:translateY(-3px);box-shadow:0 10px 40px rgba(26,18,8,0.1);}
+        .stat-top-bar{position:absolute;top:0;left:0;right:0;height:3px;border-radius:16px 16px 0 0;}
+        .stat-card.c-gold .stat-top-bar{background:var(--gold);}
+        .stat-card.c-green .stat-top-bar{background:var(--success);}
+        .stat-card.c-orange .stat-top-bar{background:var(--warning);}
+        .stat-card.c-blue .stat-top-bar{background:var(--info);}
+        .stat-label{font-size:0.58rem;font-weight:700;letter-spacing:0.14em;color:var(--text-muted);text-transform:uppercase;margin-bottom:10px;}
+        .stat-number{font-family:'Cormorant Garamond',serif;font-size:2.4rem;font-weight:700;color:var(--dark);line-height:1;margin-bottom:6px;}
+        .stat-sub{font-size:0.63rem;color:var(--text-muted);}
+        .stat-icon-wrap{position:absolute;bottom:14px;right:16px;width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;}
+        .stat-card.c-gold .stat-icon-wrap{background:rgba(201,168,76,0.1);}
+        .stat-card.c-green .stat-icon-wrap{background:rgba(39,174,96,0.1);}
+        .stat-card.c-orange .stat-icon-wrap{background:rgba(230,126,34,0.1);}
+        .stat-card.c-blue .stat-icon-wrap{background:rgba(41,128,185,0.1);}
+
+        /* CHARTS */
+        .charts-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px;}
+        .chart-card{background:var(--white);border-radius:16px;border:1px solid rgba(201,168,76,0.12);padding:20px 24px 16px;}
+        .chart-title{font-size:0.75rem;font-weight:700;color:var(--dark);margin-bottom:4px;}
+        .chart-sub{font-size:0.62rem;color:var(--text-muted);margin-bottom:16px;}
+        .donut-wrap{display:flex;align-items:center;gap:20px;}
+        .donut-legend{display:flex;flex-direction:column;gap:8px;}
+        .legend-item{display:flex;align-items:center;gap:8px;font-size:0.65rem;}
+        .legend-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
+        .legend-label{color:var(--text-muted);}
+
+        /* SECTION TITLE */
+        .section-title{font-family:'Cormorant Garamond',serif;font-size:1.15rem;font-weight:700;color:var(--dark);margin-bottom:12px;display:flex;align-items:center;gap:10px;}
+        .section-title::after{content:'';flex:1;height:1px;background:rgba(201,168,76,0.18);}
+
+        /* TABLE CARD */
+        .table-card{background:var(--white);border-radius:16px;border:1px solid rgba(201,168,76,0.12);overflow:hidden;margin-bottom:20px;}
+        .table-header{padding:14px 20px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(201,168,76,0.08);flex-wrap:wrap;gap:8px;}
+        .table-header h3{font-size:0.8rem;font-weight:700;color:var(--dark);}
+        .badge{background:rgba(201,168,76,0.1);color:var(--gold-dark);font-size:0.62rem;font-weight:700;padding:3px 9px;border-radius:20px;}
+        table{width:100%;border-collapse:collapse;}
+        th{text-align:left;padding:10px 18px;font-size:0.57rem;font-weight:700;letter-spacing:0.12em;color:var(--text-muted);text-transform:uppercase;background:#faf6ee;border-bottom:1px solid rgba(201,168,76,0.08);}
+        td{padding:12px 18px;font-size:0.74rem;color:var(--dark);border-bottom:1px solid rgba(201,168,76,0.05);vertical-align:middle;}
+        tr:last-child td{border-bottom:none;}
+        tr:hover td{background:#fdf9f2;}
+        .no-results{text-align:center;padding:48px 20px;color:var(--text-muted);font-size:0.76rem;}
+        .no-results .no-icon{font-size:2.2rem;display:block;margin-bottom:10px;opacity:0.6;}
+
+        /* STATUS BADGES */
+        .status-badge{display:inline-flex;align-items:center;gap:4px;font-size:0.59rem;font-weight:700;letter-spacing:0.06em;padding:3px 9px;border-radius:20px;text-transform:uppercase;}
+        .status-badge::before{content:'';width:5px;height:5px;border-radius:50%;background:currentColor;}
+        .status-pending  {background:rgba(230,126,34,0.1);color:#c17600;}
+        .status-confirmed{background:rgba(39,174,96,0.1);color:#1e8449;}
+        .status-done     {background:rgba(41,128,185,0.1);color:#1a6fa0;}
+        .status-cancelled{background:rgba(192,57,43,0.1);color:#c0392b;}
+        .status-new      {background:rgba(201,168,76,0.14);color:var(--gold-dark);}
+        .status-read     {background:rgba(149,165,166,0.12);color:#717d7e;}
+        .status-paid     {background:rgba(39,174,96,0.1);color:#1e8449;}
+        .status-unpaid   {background:rgba(192,57,43,0.1);color:#c0392b;}
+        .status-partial  {background:rgba(230,126,34,0.1);color:#c17600;}
+        .pay-badge{display:inline-block;font-size:0.6rem;font-weight:700;padding:3px 9px;border-radius:20px;text-transform:uppercase;}
+        .pay-cash {background:rgba(39,174,96,0.1);color:#1e8449;}
+        .pay-gcash{background:rgba(41,128,185,0.1);color:#1a6fa0;}
+        .pay-card {background:rgba(142,68,173,0.1);color:#7d3c98;}
+
+        /* Patient ID pill */
+        .pid-pill{display:inline-block;font-family:'Cormorant Garamond',serif;font-size:0.85rem;font-weight:700;letter-spacing:0.08em;color:var(--gold-dark);background:rgba(201,168,76,0.1);border:1px solid rgba(201,168,76,0.25);padding:3px 10px;border-radius:20px;}
+        .pid-pill.empty{font-family:'Montserrat',sans-serif;font-size:0.7rem;font-weight:400;color:var(--text-muted);background:none;border:none;padding:0;}
+
+        /* TOOLBAR */
+        .toolbar{display:flex;gap:10px;margin-bottom:16px;align-items:center;flex-wrap:wrap;}
+        .search-input{flex:1;min-width:200px;padding:10px 16px 10px 38px;border:1.5px solid var(--border);border-radius:10px;background:var(--white) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='15' height='15' fill='none' stroke='%236b5c3e' stroke-width='2' viewBox='0 0 24 24'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m21 21-4.35-4.35'/%3E%3C/svg%3E") no-repeat 13px center;font-family:'Montserrat',sans-serif;font-size:0.8rem;color:var(--dark);outline:none;transition:all 0.2s;}
+        .search-input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,168,76,0.1);}
+        .search-input::placeholder{color:#c0b49a;}
+        .filter-select{padding:10px 12px;border:1.5px solid var(--border);border-radius:10px;font-family:'Montserrat',sans-serif;font-size:0.75rem;color:var(--dark);background:var(--white);outline:none;cursor:pointer;transition:border-color 0.2s;}
+        .filter-select:focus{border-color:var(--gold);}
+        .btn-clear{background:none;border:1.5px solid var(--border);border-radius:8px;padding:9px 14px;font-size:0.7rem;font-weight:600;color:var(--text-light);cursor:pointer;transition:all 0.2s;white-space:nowrap;font-family:'Montserrat',sans-serif;}
+        .btn-clear:hover{border-color:var(--gold);color:var(--gold-dark);}
+        .result-count{font-size:0.68rem;color:var(--text-muted);white-space:nowrap;}
+        .btn-primary{background:var(--gold);color:var(--dark);border:none;font-family:'Montserrat',sans-serif;font-size:0.68rem;font-weight:700;letter-spacing:0.08em;padding:9px 18px;border-radius:50px;cursor:pointer;transition:all 0.2s;text-transform:uppercase;white-space:nowrap;display:inline-flex;align-items:center;gap:6px;}
+        .btn-primary:hover{background:var(--gold-light);}
+        .btn-export{background:none;border:1.5px solid var(--border);color:var(--text-light);font-family:'Montserrat',sans-serif;font-size:0.68rem;font-weight:600;padding:9px 14px;border-radius:50px;cursor:pointer;transition:all 0.2s;display:inline-flex;align-items:center;gap:6px;}
+        .btn-export:hover{border-color:var(--gold);color:var(--gold-dark);}
+
+        /* MISC */
+        .two-col{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+        .total-row{display:flex;justify-content:flex-end;align-items:center;padding:14px 20px;border-top:1px solid rgba(201,168,76,0.1);background:#faf6ee;gap:24px;flex-wrap:wrap;}
+        .total-label{font-size:0.65rem;font-weight:700;color:var(--text-muted);}
+        .total-amount{font-family:'Cormorant Garamond',serif;font-size:1.15rem;font-weight:700;color:var(--dark);}
+        .total-amount.danger{color:var(--danger);}
+        .total-amount.success{color:var(--success);}
+        .quick-actions{display:flex;gap:10px;margin-bottom:20px;}
+        .quick-btn{flex:1;background:var(--white);border:1.5px solid var(--border);border-radius:12px;padding:14px 16px;cursor:pointer;font-family:'Montserrat',sans-serif;transition:all 0.2s;text-align:left;display:flex;align-items:center;gap:10px;text-decoration:none;}
+        .quick-btn:hover{border-color:var(--gold);background:rgba(201,168,76,0.04);transform:translateY(-1px);}
+        .quick-btn-icon{font-size:1.3rem;}
+        .quick-btn-text{font-size:0.7rem;font-weight:700;color:var(--dark);}
+        .quick-btn-sub{font-size:0.6rem;color:var(--text-muted);}
+        .appt-avatar{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--gold-dark));display:flex;align-items:center;justify-content:center;font-size:1rem;font-weight:700;color:var(--dark);flex-shrink:0;font-family:'Cormorant Garamond',serif;}
+        .services-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;}
+        .service-item{background:var(--white);border:1.5px solid rgba(201,168,76,0.12);border-radius:14px;padding:20px;transition:all 0.2s;text-align:center;}
+        .service-item:hover{border-color:var(--gold);transform:translateY(-2px);}
+        .service-emoji{font-size:2rem;margin-bottom:10px;}
+        .service-name{font-size:0.78rem;font-weight:700;color:var(--dark);margin-bottom:6px;}
+        .service-price{font-size:0.72rem;color:var(--gold-dark);font-weight:600;}
+        .status-select{font-size:0.68rem;border:1.5px solid var(--border);border-radius:8px;padding:5px 8px;background:#fff;cursor:pointer;font-family:'Montserrat',sans-serif;outline:none;transition:border-color 0.2s;}
+        .status-select:hover,.status-select:focus{border-color:var(--gold);}
+
+        /* MODAL */
+        .modal-overlay{display:none;position:fixed;inset:0;background:rgba(26,18,8,0.65);z-index:999;align-items:center;justify-content:center;backdrop-filter:blur(5px);}
+        .modal-overlay.open{display:flex;}
+        .modal{background:var(--white);border-radius:22px;padding:36px;width:100%;max-width:500px;box-shadow:0 30px 90px rgba(0,0,0,0.28);border:1px solid var(--border);position:relative;max-height:90vh;overflow-y:auto;}
+        .modal-close{position:absolute;top:16px;right:18px;background:rgba(0,0,0,0.06);border:none;font-size:1rem;cursor:pointer;color:var(--text-light);width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;transition:all 0.2s;}
+        .modal-close:hover{background:rgba(0,0,0,0.12);color:var(--dark);}
+        .modal-title{font-family:'Cormorant Garamond',serif;font-size:1.5rem;font-weight:700;color:var(--dark);margin-bottom:4px;}
+        .modal-sub{font-size:0.7rem;color:var(--text-muted);margin-bottom:6px;}
+        .gold-line{width:28px;height:2px;background:var(--gold);border-radius:2px;margin-bottom:22px;}
+        .modal-group{margin-bottom:14px;}
+        .modal-group label{display:block;font-size:0.6rem;font-weight:700;letter-spacing:0.12em;color:var(--text-muted);text-transform:uppercase;margin-bottom:6px;}
+        .modal-group input,.modal-group select,.modal-group textarea{width:100%;padding:11px 13px;border:1.5px solid var(--border);border-radius:10px;font-family:'Montserrat',sans-serif;font-size:0.8rem;color:var(--dark);outline:none;background:var(--white);transition:border-color 0.2s;}
+        .modal-group input:focus,.modal-group select:focus,.modal-group textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,168,76,0.1);}
+        .modal-group textarea{resize:vertical;min-height:68px;}
+        .modal-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+        .modal-actions{display:flex;gap:10px;margin-top:20px;}
+        .btn-save{flex:1;background:var(--gold);color:var(--dark);border:none;font-family:'Montserrat',sans-serif;font-size:0.75rem;font-weight:700;letter-spacing:0.1em;padding:13px;border-radius:50px;cursor:pointer;transition:all 0.2s;text-transform:uppercase;}
+        .btn-save:hover{background:var(--gold-light);}
+        .btn-cancel{background:none;border:1.5px solid var(--border);color:var(--text-light);font-family:'Montserrat',sans-serif;font-size:0.75rem;font-weight:600;padding:13px 20px;border-radius:50px;cursor:pointer;transition:all 0.2s;}
+        .btn-cancel:hover{border-color:var(--gold);color:var(--gold-dark);}
+
+        /* ── SERVICE CHECKBOX DROPDOWN ── */
+        .service-dropdown{position:relative;}
+        .service-toggle{width:100%;padding:11px 13px;border:1.5px solid var(--border);border-radius:10px;background:var(--white);font-family:'Montserrat',sans-serif;font-size:0.8rem;color:var(--dark);cursor:pointer;display:flex;align-items:center;justify-content:space-between;text-align:left;transition:border-color 0.2s,box-shadow 0.2s;}
+        .service-toggle:focus,.service-toggle.open{border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,168,76,0.1);outline:none;}
+        .service-options{display:none;position:absolute;top:calc(100% + 5px);left:0;right:0;background:var(--white);border:1.5px solid var(--gold);border-radius:10px;z-index:300;box-shadow:0 8px 30px rgba(26,18,8,0.12);max-height:200px;overflow-y:auto;padding:6px 0;}
+        .service-options.open{display:block;}
+        .service-option{display:flex;align-items:center;gap:10px;padding:9px 14px;font-size:0.78rem;color:var(--dark);cursor:pointer;transition:background 0.15s;}
+        .service-option:hover{background:rgba(201,168,76,0.07);}
+        .service-option input[type="checkbox"]{width:15px;height:15px;accent-color:var(--gold);cursor:pointer;flex-shrink:0;}
+
+        /* DRAWER */
+        .drawer-overlay{display:none;position:fixed;inset:0;background:rgba(26,18,8,0.5);z-index:800;backdrop-filter:blur(3px);}
+        .drawer-overlay.open{display:block;}
+        .drawer{position:fixed;right:-420px;top:0;bottom:0;width:400px;background:var(--white);z-index:801;box-shadow:-20px 0 60px rgba(26,18,8,0.15);transition:right 0.35s cubic-bezier(.34,1.2,.64,1);overflow-y:auto;display:flex;flex-direction:column;}
+        .drawer.open{right:0;}
+        .drawer-head{padding:24px;border-bottom:1px solid var(--border2);display:flex;align-items:center;justify-content:space-between;}
+        .drawer-title{font-family:'Cormorant Garamond',serif;font-size:1.2rem;font-weight:700;}
+        .drawer-close{background:rgba(0,0,0,0.06);border:none;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:1rem;color:var(--text-light);transition:all 0.2s;}
+        .drawer-close:hover{background:rgba(0,0,0,0.12);}
+        .drawer-body{padding:24px;flex:1;}
+        .detail-row{margin-bottom:16px;}
+        .detail-label{font-size:0.58rem;font-weight:700;letter-spacing:0.14em;color:var(--text-muted);text-transform:uppercase;margin-bottom:4px;}
+        .detail-value{font-size:0.82rem;color:var(--dark);font-weight:500;}
+        .detail-divider{height:1px;background:var(--border2);margin:18px 0;}
+        .drawer-actions{padding:20px 24px;border-top:1px solid var(--border2);display:flex;gap:10px;}
+
+        /* NOTIFICATIONS */
+        .notif-panel{position:absolute;top:58px;right:0;width:320px;background:var(--white);border:1px solid var(--border);border-radius:16px;box-shadow:0 12px 40px rgba(26,18,8,0.15);z-index:200;display:none;}
+        .notif-panel.open{display:block;}
+        .notif-head{padding:14px 18px;border-bottom:1px solid var(--border2);display:flex;align-items:center;justify-content:space-between;}
+        .notif-head h4{font-size:0.78rem;font-weight:700;}
+        .notif-clear{font-size:0.62rem;color:var(--gold-dark);background:none;border:none;cursor:pointer;font-family:'Montserrat',sans-serif;}
+        .notif-item{padding:12px 18px;border-bottom:1px solid var(--border2);display:flex;gap:10px;align-items:flex-start;}
+        .notif-item:last-child{border-bottom:none;}
+        .notif-icon{font-size:1.2rem;flex-shrink:0;margin-top:1px;}
+        .notif-text{font-size:0.68rem;color:var(--dark);line-height:1.5;}
+        .notif-time{font-size:0.58rem;color:var(--text-muted);}
+
+        /* ── ANALYTICS TAB ── */
+        .analytics-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:24px;}
+        .an-stat{background:var(--white);border-radius:16px;padding:18px 18px 14px;border:1px solid rgba(201,168,76,0.12);position:relative;overflow:hidden;}
+        .an-stat .stat-top-bar{position:absolute;top:0;left:0;right:0;height:3px;border-radius:16px 16px 0 0;}
+        .an-charts-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px;}
+        .an-chart-card{background:var(--white);border-radius:16px;border:1px solid rgba(201,168,76,0.12);padding:20px 22px 16px;}
+        .an-chart-title{font-size:0.75rem;font-weight:700;color:var(--dark);margin-bottom:3px;}
+        .an-chart-sub{font-size:0.62rem;color:var(--text-muted);margin-bottom:14px;}
+        .chart-legend-row{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:10px;}
+        .legend-sq{width:9px;height:9px;border-radius:2px;display:inline-block;margin-right:4px;vertical-align:middle;}
+        .bar-row{display:flex;align-items:center;gap:8px;}
+        .bar-label{width:110px;flex-shrink:0;font-size:0.62rem;color:var(--text-light);text-align:right;}
+        .bar-bg{flex:1;height:10px;background:var(--bg);border-radius:999px;overflow:hidden;}
+        .bar-fill{height:100%;border-radius:999px;transition:width 0.5s ease;}
+        .bar-count{width:28px;text-align:right;font-size:0.62rem;color:var(--text-muted);}
+        .funnel-row{display:flex;align-items:center;margin-bottom:9px;gap:10px;}
+        .funnel-bar{height:30px;border-radius:7px;display:flex;align-items:center;padding-left:12px;font-size:0.65rem;font-weight:600;color:#fff;transition:width 0.5s ease;min-width:70px;}
+        .funnel-pct{font-size:0.62rem;color:var(--text-muted);}
+        .insight-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:20px;}
+        .insight-c{background:var(--white);border-radius:14px;border:1px solid rgba(201,168,76,0.12);padding:18px;}
+        .insight-c .stat-label{font-size:0.55rem;font-weight:700;letter-spacing:0.14em;color:var(--text-muted);text-transform:uppercase;margin-bottom:8px;}
+        .insight-c .stat-number{font-family:'Cormorant Garamond',serif;font-size:1.6rem;font-weight:700;color:var(--dark);margin-bottom:4px;}
+        .insight-c .stat-sub{font-size:0.62rem;color:var(--text-muted);}
+
+        /* ── PAYMENT IMPROVEMENTS ── */
+        .pay-summary-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px;}
+        .pay-summary-card{background:var(--white);border-radius:14px;padding:16px 18px;border:1px solid rgba(201,168,76,0.12);position:relative;overflow:hidden;}
+        .pay-summary-card .stat-top-bar{position:absolute;top:0;left:0;right:0;height:3px;border-radius:14px 14px 0 0;}
+        .pay-summary-label{font-size:0.55rem;font-weight:700;letter-spacing:0.14em;color:var(--text-muted);text-transform:uppercase;margin-bottom:6px;}
+        .pay-summary-val{font-family:'Cormorant Garamond',serif;font-size:1.6rem;font-weight:700;color:var(--dark);line-height:1;margin-bottom:3px;}
+        .pay-summary-val.green{color:var(--success);}
+        .pay-summary-val.red{color:var(--danger);}
+        .pay-summary-val.amber{color:var(--warning);}
+        .pay-summary-sub{font-size:0.6rem;color:var(--text-muted);}
+        .aging-alerts{display:flex;flex-direction:column;gap:6px;margin-bottom:18px;}
+        .aging-alert{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:10px;font-size:0.7rem;font-weight:600;}
+        .aging-alert.warn{background:rgba(230,126,34,0.08);border:1px solid rgba(230,126,34,0.18);color:#a06000;}
+        .aging-alert.danger{background:rgba(192,57,43,0.07);border:1px solid rgba(192,57,43,0.18);color:#8b2a20;}
+        .aging-dot{width:7px;height:7px;border-radius:50%;background:currentColor;flex-shrink:0;}
+        .aging-name{font-weight:700;}
+        .aging-detail{font-weight:400;opacity:0.8;}
+        .aging-actions{margin-left:auto;display:flex;gap:6px;}
+        .aging-pay-btn{background:rgba(39,174,96,0.1);color:#1e8449;border:none;border-radius:20px;padding:4px 10px;font-size:0.6rem;font-weight:700;cursor:pointer;font-family:'Montserrat',sans-serif;transition:all 0.2s;}
+        .aging-pay-btn:hover{background:rgba(39,174,96,0.2);}
+        .pay-chips{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px;}
+        .pay-chip{padding:6px 13px;border-radius:20px;border:1.5px solid var(--border);background:var(--white);font-size:0.63rem;font-weight:600;color:var(--text-muted);cursor:pointer;transition:all 0.2s;font-family:'Montserrat',sans-serif;}
+        .pay-chip:hover{border-color:var(--gold);color:var(--gold-dark);}
+        .pay-chip.active{background:var(--dark);border-color:var(--dark);color:var(--gold);}
+        .pay-chip.chip-paid.active{background:rgba(39,174,96,0.1);border-color:rgba(39,174,96,0.4);color:#1e8449;}
+        .pay-chip.chip-partial.active{background:rgba(230,126,34,0.1);border-color:rgba(230,126,34,0.4);color:#c17600;}
+        .pay-chip.chip-unpaid.active{background:rgba(192,57,43,0.1);border-color:rgba(192,57,43,0.4);color:#c0392b;}
+        .pay-chip.chip-cash.active{background:rgba(39,174,96,0.08);border-color:rgba(39,174,96,0.3);color:#1e8449;}
+        .pay-chip.chip-gcash.active{background:rgba(41,128,185,0.08);border-color:rgba(41,128,185,0.3);color:#1a6fa0;}
+        .pay-chip.chip-card.active{background:rgba(142,68,173,0.08);border-color:rgba(142,68,173,0.3);color:#7d3c98;}
+        .date-range-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:14px;}
+        .date-range-label{font-size:0.65rem;font-weight:600;color:var(--text-muted);}
+        .date-input{padding:8px 10px;border:1.5px solid var(--border);border-radius:8px;font-family:'Montserrat',sans-serif;font-size:0.72rem;color:var(--dark);background:var(--white);outline:none;transition:border-color 0.2s;}
+        .date-input:focus{border-color:var(--gold);}
+        .btn-edit-pay{background:none;border:1.5px solid rgba(201,168,76,0.3);border-radius:8px;padding:5px 11px;font-size:0.63rem;font-weight:700;color:var(--gold-dark);cursor:pointer;transition:all 0.2s;font-family:'Montserrat',sans-serif;white-space:nowrap;}
+        .btn-edit-pay:hover{background:rgba(201,168,76,0.1);border-color:var(--gold);transform:translateY(-1px);}
+        .btn-pay-balance{background:rgba(39,174,96,0.1);border:1.5px solid rgba(39,174,96,0.25);border-radius:8px;padding:5px 10px;font-size:0.63rem;font-weight:700;color:#1e8449;cursor:pointer;transition:all 0.2s;font-family:'Montserrat',sans-serif;white-space:nowrap;}
+        .btn-pay-balance:hover{background:rgba(39,174,96,0.2);}
+        .btn-void-pay{background:none;border:1.5px solid rgba(192,57,43,0.2);border-radius:8px;padding:5px 10px;font-size:0.63rem;font-weight:700;color:#c0392b;cursor:pointer;transition:all 0.2s;font-family:'Montserrat',sans-serif;white-space:nowrap;}
+        .btn-void-pay:hover{background:rgba(192,57,43,0.07);}
+        .btn-receipt{background:none;border:1.5px solid rgba(41,128,185,0.25);border-radius:8px;padding:5px 10px;font-size:0.63rem;font-weight:700;color:#1a6fa0;cursor:pointer;transition:all 0.2s;font-family:'Montserrat',sans-serif;white-space:nowrap;}
+        .btn-receipt:hover{background:rgba(41,128,185,0.07);}
+        .row-actions{display:flex;gap:5px;flex-wrap:nowrap;}
+        .confirm-overlay{display:none;position:fixed;inset:0;background:rgba(26,18,8,0.65);z-index:1100;align-items:center;justify-content:center;backdrop-filter:blur(4px);}
+        .confirm-overlay.open{display:flex;}
+        .confirm-box{background:var(--white);border-radius:18px;padding:30px;max-width:380px;width:100%;border:1px solid var(--border);text-align:center;}
+        .confirm-icon{font-size:2rem;margin-bottom:12px;display:block;}
+        .confirm-title{font-family:'Cormorant Garamond',serif;font-size:1.3rem;font-weight:700;margin-bottom:8px;}
+        .confirm-msg{font-size:0.72rem;color:var(--text-muted);margin-bottom:22px;line-height:1.6;}
+        .confirm-actions{display:flex;gap:10px;}
+        .btn-danger{flex:1;background:var(--danger);color:#fff;border:none;font-family:'Montserrat',sans-serif;font-size:0.72rem;font-weight:700;padding:12px;border-radius:50px;cursor:pointer;transition:all 0.2s;}
+        .btn-danger:hover{background:#a93226;}
+        .receipt-modal{background:var(--white);border-radius:22px;padding:36px;width:100%;max-width:420px;box-shadow:0 30px 90px rgba(0,0,0,0.28);border:1px solid var(--border);position:relative;max-height:90vh;overflow-y:auto;}
+        .receipt-header{text-align:center;margin-bottom:20px;padding-bottom:16px;border-bottom:2px dashed rgba(201,168,76,0.2);}
+        .receipt-clinic{font-family:'Cormorant Garamond',serif;font-size:1.3rem;font-weight:700;color:var(--dark);}
+        .receipt-sub{font-size:0.6rem;color:var(--text-muted);letter-spacing:0.12em;text-transform:uppercase;margin-top:3px;}
+        .receipt-title-line{font-size:0.62rem;font-weight:700;letter-spacing:0.16em;color:var(--gold-dark);text-transform:uppercase;margin-top:10px;}
+        .receipt-row{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid rgba(201,168,76,0.08);font-size:0.73rem;}
+        .receipt-row:last-child{border-bottom:none;}
+        .receipt-row-label{color:var(--text-muted);}
+        .receipt-row-val{font-weight:600;color:var(--dark);}
+        .receipt-total-section{background:#faf6ee;border-radius:10px;padding:14px;margin:14px 0;}
+        .receipt-total-row{display:flex;justify-content:space-between;font-size:0.78rem;margin-bottom:5px;}
+        .receipt-total-row:last-child{margin-bottom:0;font-weight:700;}
+        .receipt-total-row .green{color:var(--success);}
+        .receipt-total-row .red{color:var(--danger);}
+        .receipt-footer{text-align:center;margin-top:16px;font-size:0.62rem;color:var(--text-muted);line-height:1.7;}
+        .receipt-stamp{display:inline-block;border:2px solid var(--success);color:var(--success);border-radius:8px;padding:3px 10px;font-size:0.62rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;margin:10px 0;}
+        .btn-print{background:var(--dark);color:var(--gold);border:none;font-family:'Montserrat',sans-serif;font-size:0.72rem;font-weight:700;padding:12px 24px;border-radius:50px;cursor:pointer;transition:all 0.2s;display:flex;align-items:center;gap:8px;margin:0 auto;}
+        .btn-print:hover{background:var(--dark2);}
+        @media print{body > *:not(#receiptPrintArea){display:none!important;}#receiptPrintArea{display:block!important;position:static;padding:0;}.btn-print,.modal-close,.btn-cancel{display:none!important;}}
+
+        /* ── MESSAGE IMPROVEMENTS ── */
+        .msg-overdue-alert{display:flex;align-items:center;gap:10px;padding:11px 16px;background:rgba(230,126,34,0.08);border:1px solid rgba(230,126,34,0.22);border-radius:12px;font-size:0.72rem;color:#a06000;margin-bottom:16px;}
+        .msg-overdue-icon{font-size:1rem;flex-shrink:0;}
+        .msg-avatar{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--gold-dark));display:flex;align-items:center;justify-content:center;font-size:0.78rem;font-weight:700;color:var(--dark);flex-shrink:0;font-family:'Cormorant Garamond',serif;}
+        .msg-drawer-header{display:flex;align-items:center;gap:14px;margin-bottom:18px;}
+        .msg-drawer-avatar{width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--gold-dark));display:flex;align-items:center;justify-content:center;font-size:1.2rem;font-weight:700;color:var(--dark);flex-shrink:0;font-family:'Cormorant Garamond',serif;}
+        .msg-bubble{background:#faf6ee;border:1px solid rgba(201,168,76,0.12);border-radius:14px;padding:14px 16px;font-size:0.8rem;color:var(--dark);line-height:1.7;margin-bottom:16px;}
+        .msg-note-area{width:100%;padding:10px 12px;border:1.5px solid var(--border);border-radius:10px;font-family:'Montserrat',sans-serif;font-size:0.78rem;color:var(--dark);resize:vertical;min-height:72px;outline:none;background:var(--white);transition:border-color 0.2s;}
+        .msg-note-area:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,168,76,0.1);}
+        .msg-note-saved{font-size:0.62rem;color:var(--success);font-weight:600;display:none;margin-top:4px;}
+        .btn-reply-email{display:inline-flex;align-items:center;gap:7px;background:var(--dark);color:var(--gold);border:none;font-family:'Montserrat',sans-serif;font-size:0.7rem;font-weight:700;letter-spacing:0.08em;padding:10px 18px;border-radius:50px;cursor:pointer;transition:all 0.2s;text-decoration:none;}
+        .btn-reply-email:hover{background:var(--dark2);}
+        .btn-mark-read{display:inline-flex;align-items:center;gap:7px;background:rgba(39,174,96,0.1);color:#1e8449;border:1.5px solid rgba(39,174,96,0.25);font-family:'Montserrat',sans-serif;font-size:0.7rem;font-weight:700;padding:10px 18px;border-radius:50px;cursor:pointer;transition:all 0.2s;}
+        .btn-mark-read:hover{background:rgba(39,174,96,0.18);}
+        .btn-delete-msg{display:inline-flex;align-items:center;gap:7px;background:none;color:var(--danger);border:1.5px solid rgba(192,57,43,0.2);font-family:'Montserrat',sans-serif;font-size:0.7rem;font-weight:700;padding:10px 18px;border-radius:50px;cursor:pointer;transition:all 0.2s;}
+        .btn-delete-msg:hover{background:rgba(192,57,43,0.07);}
+
+        ::-webkit-scrollbar{width:5px;}::-webkit-scrollbar-track{background:transparent;}::-webkit-scrollbar-thumb{background:rgba(201,168,76,0.3);border-radius:10px;}
+        @media(max-width:1200px){.stats-grid{grid-template-columns:repeat(3,1fr);}.analytics-stats{grid-template-columns:repeat(2,1fr);}.an-charts-row{grid-template-columns:1fr;}.insight-cards{grid-template-columns:repeat(2,1fr);}.pay-summary-grid{grid-template-columns:repeat(2,1fr);}}
+        @media(max-width:1024px){.two-col{grid-template-columns:1fr;}.stats-grid{grid-template-columns:repeat(2,1fr);}.an-charts-row{grid-template-columns:1fr;}}
+        @media(max-width:768px){.sidebar{width:58px;}.main{margin-left:58px;}.content{padding:16px;}.stats-grid{grid-template-columns:1fr 1fr;}.charts-row{display:none;}.analytics-stats{grid-template-columns:1fr 1fr;}.insight-cards{grid-template-columns:1fr 1fr;}.pay-summary-grid{grid-template-columns:1fr 1fr;}}
+    </style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+    <div class="sidebar-logo">
+        <svg class="logo-tooth" viewBox="0 0 50 50" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M25 5 C18 5 12 10 12 18 C12 24 14 28 16 32 C18 36 19 42 25 42 C31 42 32 36 34 32 C36 28 38 24 38 18 C38 10 32 5 25 5Z" stroke="#c9a84c" stroke-width="1.5" fill="none"/>
+            <path d="M19 18 C19 15 22 13 25 13 C28 13 31 15 31 18" stroke="#c9a84c" stroke-width="1.5" fill="none"/>
+        </svg>
+        <div>
+            <span class="sidebar-logo-name">Alday</span>
+            <span class="sidebar-logo-sub">Dental Clinic</span>
+        </div>
+    </div>
+    <div class="sidebar-section">Main Menu</div>
+    <a class="nav-item active" onclick="showTab('dashboard',this)" href="#">
+        <span class="nav-icon">📊</span><span>Dashboard</span>
+    </a>
+    <a class="nav-item" onclick="showTab('appointments',this)" href="#">
+        <span class="nav-icon">📅</span><span>Appointments</span>
+        {% set pending_count = bookings|selectattr('status','equalto','pending')|list|length %}
+        {% if pending_count > 0 %}<span class="nav-badge">{{ pending_count }}</span>{% endif %}
+    </a>
+    <a class="nav-item" onclick="showTab('payments',this)" href="#">
+        <span class="nav-icon">💳</span><span>Payments</span>
+    </a>
+    <a class="nav-item" onclick="showTab('messages',this)" href="#">
+        <span class="nav-icon">✉️</span><span>Messages</span>
+        {% set new_msgs = messages|selectattr('status','equalto','new')|list|length %}
+        {% if new_msgs > 0 %}<span class="nav-badge">{{ new_msgs }}</span>{% endif %}
+    </a>
+    <a class="nav-item" onclick="showTab('analytics',this)" href="#">
+        <span class="nav-icon">📈</span><span>Analytics</span>
+    </a>
+    <a class="nav-item" onclick="showTab('services',this)" href="#">
+        <span class="nav-icon">🦷</span><span>Services</span>
+    </a>
+    <div class="sidebar-section">Website</div>
+    <a class="nav-item" href="/" target="_blank">
+        <span class="nav-icon">🌐</span><span>View Website</span>
+    </a>
+    <div class="sidebar-footer">
+        <div class="sidebar-time">🕐 <span id="sidebarClock"></span></div>
+        <a href="/admin/logout" class="logout-btn">
+            <span class="nav-icon">🚪</span><span>Logout</span>
+        </a>
+    </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+    <div class="topbar">
+        <div class="topbar-left">
+            <div class="topbar-title" id="topbar-title">Dashboard</div>
+            <div class="topbar-date" id="topbarDate"></div>
+        </div>
+        <div class="topbar-right">
+            <button class="notif-btn" onclick="toggleNotif()" title="Notifications">
+                🔔
+                {% if bookings|selectattr('status','equalto','pending')|list|length > 0 or messages|selectattr('status','equalto','new')|list|length > 0 %}
+                <span class="notif-dot"></span>
+                {% endif %}
+            </button>
+            <div class="notif-panel" id="notifPanel">
+                <div class="notif-head">
+                    <h4>Notifications</h4>
+                    <button class="notif-clear" onclick="closeNotif()">Close</button>
+                </div>
+                {% set pending_count = bookings|selectattr('status','equalto','pending')|list|length %}
+                {% set new_msgs = messages|selectattr('status','equalto','new')|list|length %}
+                {% if pending_count > 0 %}
+                <div class="notif-item">
+                    <span class="notif-icon">📅</span>
+                    <div>
+                        <div class="notif-text"><strong>{{ pending_count }} pending appointment{{ 's' if pending_count != 1 }}</strong> awaiting confirmation.</div>
+                        <div class="notif-time">Go to Appointments tab</div>
+                    </div>
+                </div>
+                {% endif %}
+                {% if new_msgs > 0 %}
+                <div class="notif-item">
+                    <span class="notif-icon">✉️</span>
+                    <div>
+                        <div class="notif-text"><strong>{{ new_msgs }} unread message{{ 's' if new_msgs != 1 }}</strong> from patients.</div>
+                        <div class="notif-time">Go to Messages tab</div>
+                    </div>
+                </div>
+                {% endif %}
+                {% if pending_count == 0 and new_msgs == 0 %}
+                <div class="notif-item">
+                    <span class="notif-icon">✅</span>
+                    <div><div class="notif-text">All caught up! No pending items.</div></div>
+                </div>
+                {% endif %}
+            </div>
+            <div class="admin-chip"><div class="admin-avatar">A</div>Admin</div>
+        </div>
+    </div>
+
+    <div class="content">
+
+        <!-- ── DASHBOARD TAB ── -->
+        <div class="tab-panel active" id="tab-dashboard">
+            <div class="stats-grid">
+                <div class="stat-card c-gold"><div class="stat-top-bar"></div><div class="stat-label">Total Bookings</div><div class="stat-number">{{ bookings|length }}</div><div class="stat-sub">All appointments</div><div class="stat-icon-wrap">📅</div></div>
+                <div class="stat-card c-orange"><div class="stat-top-bar"></div><div class="stat-label">Pending</div><div class="stat-number">{{ bookings|selectattr('status','equalto','pending')|list|length }}</div><div class="stat-sub">Awaiting confirmation</div><div class="stat-icon-wrap">⏳</div></div>
+                <div class="stat-card c-green"><div class="stat-top-bar"></div><div class="stat-label">Confirmed</div><div class="stat-number">{{ bookings|selectattr('status','equalto','confirmed')|list|length }}</div><div class="stat-sub">Scheduled visits</div><div class="stat-icon-wrap">✅</div></div>
+                <div class="stat-card c-blue"><div class="stat-top-bar"></div><div class="stat-label">Messages</div><div class="stat-number">{{ messages|selectattr('status','equalto','new')|list|length }}</div><div class="stat-sub">Unread inquiries</div><div class="stat-icon-wrap">✉️</div></div>
+                <div class="stat-card c-green"><div class="stat-top-bar"></div><div class="stat-label">Total Revenue</div><div class="stat-number" style="font-size:1.6rem;">₱{{ "{:,.0f}".format(total_revenue) }}</div><div class="stat-sub">From paid transactions</div><div class="stat-icon-wrap">💰</div></div>
+            </div>
+            <div class="quick-actions">
+                <button class="quick-btn" onclick="openPaymentModal()"><span class="quick-btn-icon">＋</span><div><div class="quick-btn-text">Add Payment</div><div class="quick-btn-sub">Record transaction</div></div></button>
+                <button class="quick-btn" onclick="showTab('appointments', document.querySelectorAll('.nav-item')[1])"><span class="quick-btn-icon">📋</span><div><div class="quick-btn-text">View Appointments</div><div class="quick-btn-sub">Manage bookings</div></div></button>
+                <button class="quick-btn" onclick="showTab('analytics', document.querySelectorAll('.nav-item')[4])"><span class="quick-btn-icon">📈</span><div><div class="quick-btn-text">View Analytics</div><div class="quick-btn-sub">Trends & revenue</div></div></button>
+                <a href="/" target="_blank" class="quick-btn"><span class="quick-btn-icon">🌐</span><div><div class="quick-btn-text">View Website</div><div class="quick-btn-sub">Opens in new tab</div></div></a>
+            </div>
+            <div class="charts-row">
+                <div class="chart-card"><div class="chart-title">Appointment Status Breakdown</div><div class="chart-sub">Distribution of all bookings</div><div class="donut-wrap"><svg width="100" height="100" viewBox="0 0 100 100" id="donutChart"></svg><div class="donut-legend" id="donutLegend"></div></div></div>
+                <div class="chart-card"><div class="chart-title">Revenue by Payment Method</div><div class="chart-sub">Paid transactions breakdown</div><div class="donut-wrap"><svg width="100" height="100" viewBox="0 0 100 100" id="revenueDonutChart"></svg><div class="donut-legend" id="revenueLegend"></div></div></div>
+            </div>
+            <div class="section-title">Recent Appointments</div>
+            <div class="table-card">
+                <div class="table-header"><h3>Latest Bookings</h3><span class="badge">{{ bookings|length }} total</span></div>
+                {% if bookings %}
+                <table>
+                    <thead><tr><th>Patient</th><th>Service</th><th>Branch</th><th>Date & Time</th><th>Status</th></tr></thead>
+                    <tbody>
+                    {% for b in bookings[-6:]|reverse %}
+                    <tr style="cursor:pointer;" onclick="openDrawer('{{ b.first_name }}','{{ b.last_name }}','{{ b.phone }}','{{ b.email or "" }}','{{ b.branch }}','{{ b.service }}','{{ b.date }}','{{ b.time }}','{{ b.status }}','{{ b.notes or "" }}','{{ b.patient_id or "" }}')">
+                        <td><div style="display:flex;align-items:center;gap:10px;"><div class="appt-avatar" style="width:36px;height:36px;font-size:0.85rem;">{{ b.first_name[0] }}{{ b.last_name[0] }}</div><div><strong>{{ b.first_name }} {{ b.last_name }}</strong><br><span style="font-size:0.65rem;color:var(--text-muted);">{{ b.phone }}</span></div></div></td>
+                        <td>{{ b.service }}</td>
+                        <td><span style="font-size:0.68rem;">{{ b.branch }}</span></td>
+                        <td>{{ b.date }}<br><span style="font-size:0.65rem;color:var(--text-muted);">{{ b.time }}</span></td>
+                        <td><span class="status-badge status-{{ b.status }}">{{ b.status }}</span></td>
+                    </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}<div class="no-results"><span class="no-icon">📭</span>No appointments yet.</div>{% endif %}
+            </div>
+            <div class="two-col">
+                <div>
+                    <div class="section-title">Recent Payments</div>
+                    <div class="table-card">
+                        {% if payments %}<table><thead><tr><th>Patient</th><th>Amount</th><th>Method</th><th>Status</th></tr></thead><tbody>{% for p in payments[-4:]|reverse %}<tr><td><strong>{{ p.patient_name }}</strong></td><td style="font-weight:700;color:var(--gold-dark);">₱{{ "{:,.0f}".format(p.amount|float) }}</td><td><span class="pay-badge pay-{{ p.method|lower }}">{{ p.method }}</span></td><td><span class="status-badge status-{{ p.payment_status }}">{{ p.payment_status }}</span></td></tr>{% endfor %}</tbody></table>
+                        {% else %}<div class="no-results"><span class="no-icon">💳</span>No payments yet.</div>{% endif %}
+                    </div>
+                </div>
+                <div>
+                    <div class="section-title">Unread Messages</div>
+                    <div class="table-card">
+                        {% set unread = messages|selectattr('status','equalto','new')|list %}
+                        {% if unread %}<table><thead><tr><th>Name</th><th>Subject</th></tr></thead><tbody>{% for m in unread[-4:]|reverse %}<tr><td><strong>{{ m.first_name }} {{ m.last_name }}</strong><br><span style="font-size:0.65rem;color:var(--text-muted);">{{ m.email }}</span></td><td>{{ m.subject or 'General Inquiry' }}</td></tr>{% endfor %}</tbody></table>
+                        {% else %}<div class="no-results"><span class="no-icon">💬</span>No unread messages.</div>{% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ── APPOINTMENTS TAB ── -->
+        <div class="tab-panel" id="tab-appointments">
+            <div class="section-title">All Appointments</div>
+            <div class="toolbar">
+                <input class="search-input" type="text" id="searchAppointments" placeholder="Search patient, service, branch…" oninput="filterAppointments()">
+                <select class="filter-select" id="filterStatus" onchange="filterAppointments()">
+                    <option value="">All Statuses</option>
+                    <option value="pending">Pending</option>
+                    <option value="confirmed">Confirmed</option>
+                    <option value="done">Done</option>
+                    <option value="cancelled">Cancelled</option>
+                </select>
+                <button class="btn-clear" onclick="clearApptFilters()">✕ Clear</button>
+                <span class="result-count" id="apptCount">{{ bookings|length }} results</span>
+                <button class="btn-export" onclick="exportCSV('appointmentsBody','appointments')">⬇ Export CSV</button>
+            </div>
+            <div class="table-card">
+                <div class="table-header"><h3>Booking Records</h3><span class="badge">{{ bookings|length }} total</span></div>
+                {% if bookings %}
+                <table>
+                    <thead>
+                        <tr><th>#</th><th>Patient ID</th><th>Patient</th><th>Contact</th><th>Service</th><th>Branch</th><th>Date & Time</th><th>Notes</th><th>Status</th></tr>
+                    </thead>
+                    <tbody id="appointmentsBody">
+                    {% for b in bookings|reverse %}
+                    <tr data-status="{{ b.status }}" data-branch="{{ b.branch }}">
+                        <td style="color:var(--text-muted);font-size:0.65rem;">{{ loop.index }}</td>
+                        <td>{% if b.patient_id %}<span class="pid-pill">{{ b.patient_id }}</span>{% else %}<span class="pid-pill empty">—</span>{% endif %}</td>
+                        <td><div style="display:flex;align-items:center;gap:9px;"><div class="appt-avatar" style="width:32px;height:32px;font-size:0.8rem;">{{ b.first_name[0] }}{{ b.last_name[0] }}</div><strong>{{ b.first_name }} {{ b.last_name }}</strong></div></td>
+                        <td style="font-size:0.68rem;">{{ b.phone }}<br><span style="color:var(--text-muted);">{{ b.email or '—' }}</span></td>
+                        <td style="max-width:140px;font-size:0.72rem;">{{ b.service }}</td>
+                        <td style="font-size:0.7rem;">{{ b.branch }}</td>
+                        <td style="font-size:0.72rem;">{{ b.date }}<br><span style="color:var(--text-muted);">{{ b.time }}</span></td>
+                        <td style="font-size:0.68rem;color:var(--text-muted);max-width:110px;">{{ b.notes or '—' }}</td>
+                        <td>
+                            <form method="POST" action="/admin/update-booking/{{ loop.revindex0 }}">
+                                <select name="status" class="status-select" onchange="this.form.submit()">
+                                    <option value="pending"   {% if b.status=='pending'   %}selected{% endif %}>⏳ Pending</option>
+                                    <option value="confirmed" {% if b.status=='confirmed' %}selected{% endif %}>✅ Confirmed</option>
+                                    <option value="done"      {% if b.status=='done'      %}selected{% endif %}>✔ Done</option>
+                                    <option value="cancelled" {% if b.status=='cancelled' %}selected{% endif %}>✕ Cancelled</option>
+                                </select>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}<div class="no-results"><span class="no-icon">📭</span>No appointments yet.</div>{% endif %}
+            </div>
+        </div>
+
+        <!-- ── PAYMENTS TAB ── -->
+        <div class="tab-panel" id="tab-payments">
+            <div class="section-title">Payment Transactions</div>
+            {% set pay_paid_list = payments|selectattr('payment_status','equalto','paid')|list %}
+            {% set pay_partial_list = payments|selectattr('payment_status','equalto','partial')|list %}
+            {% set pay_unpaid_list = payments|selectattr('payment_status','equalto','unpaid')|list %}
+            {% set total_billed_val = namespace(v=0) %}
+            {% for p in payments %}{% set total_billed_val.v = total_billed_val.v + (p.total_amount|default(p.amount)|default('0')|float) %}{% endfor %}
+            {% set collection_rate = ((total_revenue / total_billed_val.v * 100)|round(1)) if total_billed_val.v > 0 else 0 %}
+            <div class="pay-summary-grid">
+                <div class="pay-summary-card"><div class="stat-top-bar" style="background:var(--gold);"></div><div class="pay-summary-label">Total Billed</div><div class="pay-summary-val">₱{{ "{:,.0f}".format(total_billed_val.v) }}</div><div class="pay-summary-sub">{{ payments|length }} transaction{{ 's' if payments|length != 1 }}</div></div>
+                <div class="pay-summary-card"><div class="stat-top-bar" style="background:var(--success);"></div><div class="pay-summary-label">Collected</div><div class="pay-summary-val green">₱{{ "{:,.0f}".format(total_revenue) }}</div><div class="pay-summary-sub">{{ pay_paid_list|length }} paid in full</div></div>
+                <div class="pay-summary-card"><div class="stat-top-bar" style="background:var(--danger);"></div><div class="pay-summary-label">Outstanding</div><div class="pay-summary-val red">₱{{ "{:,.0f}".format(total_balance) }}</div><div class="pay-summary-sub">{{ (pay_partial_list|length + pay_unpaid_list|length) }} with balance</div></div>
+                <div class="pay-summary-card"><div class="stat-top-bar" style="background:var(--warning);"></div><div class="pay-summary-label">Collection Rate</div><div class="pay-summary-val amber">{{ collection_rate }}%</div><div class="pay-summary-sub">of total billed collected</div></div>
+            </div>
+            {% set balance_patients = payments|selectattr('payment_status','ne','paid')|list %}
+            {% if balance_patients %}
+            <div class="aging-alerts" id="agingAlerts">
+                {% for p in balance_patients %}
+                {% set bal = (p.balance|default('0'))|float %}
+                {% if bal > 0 %}
+                <div class="aging-alert {{ 'danger' if p.payment_status == 'unpaid' else 'warn' }}">
+                    <div class="aging-dot"></div>
+                    <span class="aging-name">{{ p.patient_name }}</span>
+                    <span class="aging-detail">— ₱{{ "{:,.0f}".format(bal) }} balance · {{ p.service }} · {{ p.date }}</span>
+                    <div class="aging-actions">
+                        <button class="aging-pay-btn" onclick="openPayBalanceModal('{{ loop.revindex0 }}','{{ p.patient_name|replace("'","\\'") }}','{{ p.service|replace("'","\\'") }}','{{ bal }}','{{ p.method }}')">+ Pay Balance</button>
+                    </div>
+                </div>
+                {% endif %}
+                {% endfor %}
+            </div>
+            {% endif %}
+            <div class="date-range-row">
+                <span class="date-range-label">📅 From</span>
+                <input type="date" class="date-input" id="payDateFrom" onchange="filterPayments()">
+                <span class="date-range-label">To</span>
+                <input type="date" class="date-input" id="payDateTo" onchange="filterPayments()">
+                <button class="btn-clear" onclick="clearDateRange()">✕ Clear dates</button>
+            </div>
+            <div class="pay-chips" id="payChips">
+                <button class="pay-chip active" data-filter="all" onclick="setChip(this,'all')">All ({{ payments|length }})</button>
+                <button class="pay-chip chip-paid" data-filter="paid" onclick="setChip(this,'paid')">✓ Paid ({{ pay_paid_list|length }})</button>
+                <button class="pay-chip chip-partial" data-filter="partial" onclick="setChip(this,'partial')">◑ Partial ({{ pay_partial_list|length }})</button>
+                <button class="pay-chip chip-unpaid" data-filter="unpaid" onclick="setChip(this,'unpaid')">✕ Unpaid ({{ pay_unpaid_list|length }})</button>
+                <span style="width:1px;background:var(--border);align-self:stretch;margin:0 4px;"></span>
+                <button class="pay-chip chip-cash" data-filter-method="Cash" onclick="setMethodChip(this,'Cash')">Cash</button>
+                <button class="pay-chip chip-gcash" data-filter-method="GCash" onclick="setMethodChip(this,'GCash')">GCash</button>
+                <button class="pay-chip chip-card" data-filter-method="Card" onclick="setMethodChip(this,'Card')">Card</button>
+            </div>
+            <div class="toolbar">
+                <input class="search-input" type="text" id="searchPayments" placeholder="Search patient, service…" oninput="filterPayments()">
+                <button class="btn-clear" onclick="clearAllPayFilters()">✕ Clear All</button>
+                <span class="result-count" id="payCount">{{ payments|length }} results</span>
+                <button class="btn-export" onclick="exportCSV('paymentsBody','payments')">⬇ Export CSV</button>
+                <button class="btn-primary" onclick="openPaymentModal()">＋ Add Payment</button>
+            </div>
+            <div class="table-card">
+                <div class="table-header"><h3>All Transactions</h3><span class="badge">{{ payments|length }} records</span></div>
+                {% if payments %}
+                <table>
+                    <thead><tr><th>#</th><th>Patient</th><th>Service</th><th>Total</th><th>Paid</th><th>Balance</th><th>Method</th><th>Date</th><th>Ref #</th><th>Status</th><th>Actions</th></tr></thead>
+                    <tbody id="paymentsBody">
+                    {% for p in payments|reverse %}
+                    <tr data-paystatus="{{ p.payment_status }}" data-method="{{ p.method }}" data-date="{{ p.date }}">
+                        <td style="color:var(--text-muted);font-size:0.65rem;">{{ loop.index }}</td>
+                        <td><strong>{{ p.patient_name }}</strong></td>
+                        <td style="font-size:0.72rem;">{{ p.service }}</td>
+                        <td style="font-weight:600;color:var(--text-muted);">₱{{ "{:,.0f}".format((p.total_amount or p.amount)|float) }}</td>
+                        <td style="font-weight:700;color:var(--gold-dark);">₱{{ "{:,.0f}".format(p.amount|float) }}</td>
+                        <td style="font-weight:700;color:{% if (p.balance|default('0'))|float > 0 %}var(--danger){% else %}var(--success){% endif %};">₱{{ "{:,.0f}".format((p.balance|default('0'))|float) }}</td>
+                        <td><span class="pay-badge pay-{{ p.method|lower }}">{{ p.method }}</span></td>
+                        <td style="font-size:0.7rem;">{{ p.date }}</td>
+                        <td style="font-size:0.68rem;color:var(--text-muted);">{{ p.reference or '—' }}</td>
+                        <td><span class="status-badge status-{{ p.payment_status }}">{{ p.payment_status }}</span></td>
+                        <td>
+                            <div class="row-actions">
+                                <button class="btn-edit-pay" onclick="openEditPayment({{ loop.revindex0 }},'{{ p.patient_name|replace("'","&#39;") }}','{{ p.service|replace("'","&#39;") }}',{{ (p.total_amount or p.amount)|float }},{{ p.amount|float }},{{ (p.balance|default('0'))|float }},'{{ p.method }}','{{ p.date }}','{{ p.reference or "" }}','{{ p.payment_status }}','{{ (p.notes or "")|replace("'","&#39;") }}')">✏</button>
+                                {% if (p.balance|default('0'))|float > 0 %}
+                                <button class="btn-pay-balance" onclick="openPayBalanceModal({{ loop.revindex0 }},'{{ p.patient_name|replace("'","&#39;") }}','{{ p.service|replace("'","&#39;") }}',{{ (p.balance|default('0'))|float }},'{{ p.method }}')">+ Pay</button>
+                                {% endif %}
+                                <button class="btn-receipt" onclick="openReceipt('{{ p.patient_name|replace("'","&#39;") }}','{{ p.service|replace("'","&#39;") }}',{{ (p.total_amount or p.amount)|float }},{{ p.amount|float }},{{ (p.balance|default('0'))|float }},'{{ p.method }}','{{ p.date }}','{{ p.reference or "" }}','{{ p.payment_status }}')">🖨</button>
+                                <button class="btn-void-pay" onclick="confirmVoid({{ loop.revindex0 }}, '{{ p.patient_name|replace("'","&#39;") }}')">🗑</button>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+                <div class="total-row">
+                    <div style="display:flex;align-items:center;gap:10px;"><span class="total-label">Total Revenue (Paid)</span><span class="total-amount success">₱{{ "{:,.0f}".format(total_revenue) }}</span></div>
+                    <div style="display:flex;align-items:center;gap:10px;"><span class="total-label">Outstanding Balance</span><span class="total-amount danger">₱{{ "{:,.0f}".format(total_balance) }}</span></div>
+                </div>
+                {% else %}<div class="no-results"><span class="no-icon">💳</span>No payments yet. Click <strong>+ Add Payment</strong> to record one.</div>{% endif %}
+            </div>
+        </div>
+
+        <!-- ── MESSAGES TAB ── -->
+        <div class="tab-panel" id="tab-messages">
+            <div class="section-title">Patient Messages</div>
+            {% set overdue_msgs = messages|selectattr('status','equalto','new')|list %}
+            {% if overdue_msgs|length > 0 %}
+            <div class="msg-overdue-alert" id="msgOverdueAlert">
+                <span class="msg-overdue-icon">⚠</span>
+                <span><strong>{{ overdue_msgs|length }} unread message{{ 's' if overdue_msgs|length != 1 }}</strong> — reply promptly to keep patients informed.</span>
+            </div>
+            {% endif %}
+            {% set msg_new_count  = messages|selectattr('status','equalto','new')|list|length %}
+            {% set msg_read_count = messages|selectattr('status','equalto','read')|list|length %}
+            <div class="pay-chips" id="msgChips">
+                <button class="pay-chip active" data-msgfilter="all"  onclick="setMsgChip(this,'all')">All ({{ messages|length }})</button>
+                <button class="pay-chip chip-unpaid" data-msgfilter="new"  onclick="setMsgChip(this,'new')">🔔 New ({{ msg_new_count }})</button>
+                <button class="pay-chip chip-paid"   data-msgfilter="read" onclick="setMsgChip(this,'read')">✓ Read ({{ msg_read_count }})</button>
+            </div>
+            <div class="toolbar">
+                <input class="search-input" type="text" id="searchMessages" placeholder="Search name, email, subject, message…" oninput="filterMessages()">
+                <span class="date-range-label">📅 From</span>
+                <input type="date" class="date-input" id="msgDateFrom" onchange="filterMessages()">
+                <span class="date-range-label">To</span>
+                <input type="date" class="date-input" id="msgDateTo" onchange="filterMessages()">
+                <button class="btn-clear" onclick="clearMsgFilters()">✕ Clear</button>
+                <span class="result-count" id="msgCount">{{ messages|length }} results</span>
+                <button class="btn-export" onclick="exportCSV('messagesBody','messages')">⬇ Export CSV</button>
+            </div>
+            <div class="table-card">
+                <div class="table-header"><h3>Contact Submissions</h3><span class="badge">{{ messages|length }} total</span></div>
+                {% if messages %}
+                <table>
+                    <thead><tr><th>#</th><th>Name</th><th>Contact</th><th>Subject</th><th>Preview</th><th>Received</th><th>Status</th><th>Actions</th></tr></thead>
+                    <tbody id="messagesBody">
+                    {% for m in messages|reverse %}
+                    <tr data-msgstatus="{{ m.status }}" data-msgdate="{{ m.received_at|default('')|string|truncate(10,true,'') }}"
+                        style="cursor:pointer;{% if m.status == 'new' %}background:rgba(201,168,76,0.03);{% endif %}"
+                        onclick="openMsgDrawer({{ loop.revindex0 }},'{{ m.first_name|replace("'","&#39;") }}','{{ m.last_name|replace("'","&#39;") }}','{{ m.email|replace("'","&#39;") }}','{{ (m.phone or "")|replace("'","&#39;") }}','{{ (m.subject or "General Inquiry")|replace("'","&#39;") }}','{{ m.message|replace("'","&#39;")|replace("\n"," ")|replace("\r","") }}','{{ m.status }}','{{ m.received_at|default("") }}','{{ (m.admin_note or "")|replace("'","&#39;")|replace("\n"," ")|replace("\r","") }}')">
+                        <td style="color:var(--text-muted);font-size:0.65rem;" onclick="event.stopPropagation()">{{ loop.index }}</td>
+                        <td><div style="display:flex;align-items:center;gap:8px;"><div class="msg-avatar">{{ m.first_name[0] }}{{ m.last_name[0] }}</div><div><strong>{{ m.first_name }} {{ m.last_name }}</strong>{% if m.status == 'new' %}<span style="display:inline-block;width:6px;height:6px;background:var(--gold);border-radius:50%;margin-left:6px;vertical-align:middle;"></span>{% endif %}</div></div></td>
+                        <td style="font-size:0.68rem;color:var(--text-muted);">{{ m.email }}<br>{{ m.phone or '' }}</td>
+                        <td style="font-weight:600;font-size:0.72rem;">{{ m.subject or 'General Inquiry' }}</td>
+                        <td style="font-size:0.68rem;color:var(--text-muted);max-width:180px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;">{{ m.message }}</td>
+                        <td style="font-size:0.68rem;color:var(--text-muted);white-space:nowrap;">{{ m.received_at|default('—') }}</td>
+                        <td onclick="event.stopPropagation()">
+                            <form method="POST" action="/admin/update-message/{{ loop.revindex0 }}">
+                                <select name="status" class="status-select" onchange="this.form.submit()">
+                                    <option value="new"  {% if m.status=='new'  %}selected{% endif %}>🔔 New</option>
+                                    <option value="read" {% if m.status=='read' %}selected{% endif %}>✓ Read</option>
+                                </select>
+                            </form>
+                        </td>
+                        <td onclick="event.stopPropagation()">
+                            <div class="row-actions">
+                                <a class="btn-receipt" href="mailto:{{ m.email }}?subject=Re: {{ m.subject or 'Your Inquiry – Alday Dental Clinic' }}" title="Reply via email">✉ Reply</a>
+                                <button class="btn-void-pay" onclick="confirmDeleteMsg({{ loop.revindex0 }}, '{{ m.first_name|replace("'","&#39;") }} {{ m.last_name|replace("'","&#39;") }}')" title="Delete message">🗑</button>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}<div class="no-results"><span class="no-icon">💬</span>No messages yet.</div>{% endif %}
+            </div>
+        </div>
+
+        <!-- ── ANALYTICS TAB ── -->
+        <div class="tab-panel" id="tab-analytics">
+            <div class="toolbar" style="margin-bottom:20px;">
+                <select class="filter-select" id="an-period" onchange="renderAnalytics()">
+                    <option value="0">All Time</option>
+                    <option value="30">Last 30 Days</option>
+                    <option value="90">Last 90 Days</option>
+                    <option value="180">Last 6 Months</option>
+                </select>
+                <select class="filter-select" id="an-branch" onchange="renderAnalytics()">
+                    <option value="">All Branches</option>
+                    {% set branches = bookings|map(attribute='branch')|unique|list %}
+                    {% for br in branches %}<option value="{{ br }}">{{ br }}</option>{% endfor %}
+                </select>
+                <span id="an-label" style="font-size:0.68rem;color:var(--text-muted);"></span>
+            </div>
+            <div class="analytics-stats">
+                <div class="an-stat"><div class="stat-top-bar" style="background:var(--gold);"></div><div class="stat-label">Total Appointments</div><div class="stat-number" id="an-total">0</div><div class="stat-sub" id="an-total-sub"></div></div>
+                <div class="an-stat"><div class="stat-top-bar" style="background:var(--success);"></div><div class="stat-label">Completion Rate</div><div class="stat-number" id="an-comp">0%</div><div class="stat-sub" id="an-comp-sub"></div></div>
+                <div class="an-stat"><div class="stat-top-bar" style="background:var(--warning);"></div><div class="stat-label">Cancellation Rate</div><div class="stat-number" id="an-cancel">0%</div><div class="stat-sub" id="an-cancel-sub"></div></div>
+                <div class="an-stat"><div class="stat-top-bar" style="background:var(--info);"></div><div class="stat-label">Total Revenue</div><div class="stat-number" id="an-rev" style="font-size:1.5rem;">₱0</div><div class="stat-sub" id="an-rev-sub"></div></div>
+            </div>
+            <div class="an-charts-row">
+                <div class="an-chart-card"><div class="an-chart-title">Monthly Appointments</div><div class="an-chart-sub">Bookings by month and status</div><div class="chart-legend-row" style="font-size:0.62rem;color:var(--text-muted);"><span><span class="legend-sq" style="background:#c9a84c;"></span>Pending</span><span><span class="legend-sq" style="background:#27ae60;"></span>Confirmed</span><span><span class="legend-sq" style="background:#2980b9;"></span>Done</span><span><span class="legend-sq" style="background:#c0392b;"></span>Cancelled</span></div><div style="position:relative;height:200px;"><canvas id="an-monthly"></canvas></div></div>
+                <div class="an-chart-card"><div class="an-chart-title">Top Services</div><div class="an-chart-sub">Most booked services</div><div class="bar-wrap" id="an-services" style="display:flex;flex-direction:column;gap:8px;margin-top:4px;"></div></div>
+            </div>
+            <div class="an-charts-row">
+                <div class="an-chart-card"><div class="an-chart-title">Revenue Trend</div><div class="an-chart-sub">Monthly paid revenue</div><div style="position:relative;height:200px;"><canvas id="an-revenue"></canvas></div></div>
+                <div class="an-chart-card"><div class="an-chart-title">Payment Methods</div><div class="an-chart-sub">Share of paid transactions</div><div style="position:relative;height:200px;"><canvas id="an-payment"></canvas></div></div>
+            </div>
+            <div class="an-charts-row">
+                <div class="an-chart-card"><div class="an-chart-title">Appointment Funnel</div><div class="an-chart-sub">Conversion from booking to completion</div><div id="an-funnel" style="margin-top:6px;"></div></div>
+                <div class="an-chart-card"><div class="an-chart-title">Busiest Time Slots</div><div class="an-chart-sub">Confirmed & done appointments by hour</div><div id="an-timeslots" style="display:flex;flex-direction:column;gap:8px;margin-top:4px;"></div></div>
+            </div>
+            <div class="section-title">Key Insights</div>
+            <div class="insight-cards">
+                <div class="insight-c"><div class="stat-label">Most Popular Service</div><div class="stat-number" id="ins-svc">—</div><div class="stat-sub" id="ins-svc-s"></div></div>
+                <div class="insight-c"><div class="stat-label">Busiest Day of Week</div><div class="stat-number" id="ins-day">—</div><div class="stat-sub" id="ins-day-s"></div></div>
+                <div class="insight-c"><div class="stat-label">Avg Revenue / Paid Visit</div><div class="stat-number" id="ins-avg">—</div><div class="stat-sub" id="ins-avg-s"></div></div>
+                <div class="insight-c"><div class="stat-label">Outstanding Balance</div><div class="stat-number" id="ins-bal" style="color:var(--danger);">—</div><div class="stat-sub" id="ins-bal-s"></div></div>
+                <div class="insight-c"><div class="stat-label">Pending (Needs Action)</div><div class="stat-number" id="ins-pend" style="color:var(--warning);">—</div><div class="stat-sub">Awaiting confirmation</div></div>
+                <div class="insight-c"><div class="stat-label">Best Month (Revenue)</div><div class="stat-number" id="ins-bmon">—</div><div class="stat-sub" id="ins-bmon-s"></div></div>
+            </div>
+        </div>
+
+        <!-- ── SERVICES TAB ── -->
+        <div class="tab-panel" id="tab-services">
+            <div class="section-title">Services &amp; Pricing</div>
+            <div class="services-grid">
+                {% set icons = ['🦷','✨','🔧','🛡️','💉','🦴','🖼️','🔬','👶','💬'] %}
+                {% for s in services %}
+                <div class="service-item">
+                    <div class="service-emoji">{{ icons[loop.index0] if loop.index0 < icons|length else '🦷' }}</div>
+                    <div class="service-name">{{ s.name }}</div>
+                    <div class="service-price">{{ s.price }}</div>
+                </div>
+                {% endfor %}
+            </div>
+            <p style="font-size:0.7rem;color:var(--text-muted);margin-top:8px;">💡 To update prices, edit the <code>SERVICES</code> list in <code>app.py</code>.</p>
+        </div>
+
+    </div>
+</div>
+
+<!-- DRAWER -->
+<div class="drawer-overlay" id="drawerOverlay" onclick="closeDrawer()"></div>
+<div class="drawer" id="detailDrawer">
+    <div class="drawer-head"><div class="drawer-title">Appointment Detail</div><button class="drawer-close" onclick="closeDrawer()">✕</button></div>
+    <div class="drawer-body" id="drawerBody"></div>
+    <div class="drawer-actions"><button class="btn-cancel" onclick="closeDrawer()" style="flex:1;">Close</button></div>
+</div>
+
+<!-- ══ ADD PAYMENT MODAL ══ -->
+<div class="modal-overlay" id="paymentModal">
+    <div class="modal">
+        <button class="modal-close" onclick="closePaymentModal()">✕</button>
+        <div class="modal-title">Record Payment</div>
+        <div class="modal-sub">Add a new payment transaction</div>
+        <div class="gold-line"></div>
+        <form method="POST" action="/admin/add-payment">
+            <div class="modal-group">
+                <label>Patient Full Name</label>
+                <input type="text" name="patient_name" placeholder="e.g. Juan Dela Cruz" required>
+            </div>
+
+            <!-- SERVICE CHECKBOX DROPDOWN -->
+            <div class="modal-group">
+                <label>Service <span style="font-weight:400;text-transform:none;font-size:0.58rem;">(select all that apply)</span></label>
+                <div class="service-dropdown" id="addSvcDropdown">
+                    <button type="button" class="service-toggle" onclick="toggleSvcDropdown('addSvcDropdown')">
+                        <span id="add-svc-display">Select service(s)…</span>
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg>
+                    </button>
+                    <div class="service-options" id="addSvcOptions">
+                        {% for s in services %}
+                        <label class="service-option">
+                            <input type="checkbox" value="{{ s.name }}" onchange="updateSvcDisplay('addSvcOptions','add-svc-display','addServicesHidden')">
+                            {{ s.name }}
+                        </label>
+                        {% endfor %}
+                    </div>
+                </div>
+                <input type="hidden" name="service" id="addServicesHidden" required>
+            </div>
+
+            <div class="modal-row">
+                <div class="modal-group"><label>Total Bill (₱)</label><input type="number" name="total_amount" id="totalAmount" placeholder="e.g. 2500" min="0" oninput="calcBalance()" required></div>
+                <div class="modal-group"><label>Amount Paid (₱)</label><input type="number" name="amount" id="amountPaid" placeholder="e.g. 1000" min="0" oninput="calcBalance()" required></div>
+            </div>
+            <div class="modal-row">
+                <div class="modal-group"><label>Balance (auto)</label><input type="number" id="balanceDisplay" name="balance_display" placeholder="₱0" readonly style="background:#faf6ee;color:var(--gold-dark);font-weight:700;cursor:default;"></div>
+                <div class="modal-group"><label>Payment Date</label><input type="date" name="date" required></div>
+            </div>
+            <div class="modal-row">
+                <div class="modal-group"><label>Payment Method</label><select name="method" required><option value="">Select…</option><option value="Cash">Cash</option><option value="GCash">GCash</option><option value="Card">Credit/Debit Card</option></select></div>
+                <div class="modal-group"><label>Payment Status</label><select name="payment_status" required><option value="paid">Paid in Full</option><option value="partial">Partial</option><option value="unpaid">Unpaid</option></select></div>
+            </div>
+            <div class="modal-group"><label>Reference # <span style="font-weight:400;text-transform:none;font-size:0.58rem;">(GCash/Card)</span></label><input type="text" name="reference" placeholder="Optional"></div>
+            <div class="modal-group"><label>Notes</label><textarea name="notes" placeholder="Optional notes…"></textarea></div>
+            <div class="modal-actions"><button type="submit" class="btn-save">Save Payment</button><button type="button" class="btn-cancel" onclick="closePaymentModal()">Cancel</button></div>
+        </form>
+    </div>
+</div>
+
+<!-- ══ EDIT PAYMENT MODAL ══ -->
+<div class="modal-overlay" id="editPaymentModal">
+    <div class="modal">
+        <button class="modal-close" onclick="closeEditPaymentModal()">✕</button>
+        <div class="modal-title">Edit Payment</div>
+        <div class="modal-sub">Update this transaction record</div>
+        <div class="gold-line"></div>
+        <form method="POST" id="editPaymentForm" action="">
+            <div class="modal-group"><label>Patient Full Name</label><input type="text" name="patient_name" id="ep-patient" required></div>
+
+            <!-- SERVICE CHECKBOX DROPDOWN (EDIT) -->
+            <div class="modal-group">
+                <label>Service <span style="font-weight:400;text-transform:none;font-size:0.58rem;">(select all that apply)</span></label>
+                <div class="service-dropdown" id="epSvcDropdown">
+                    <button type="button" class="service-toggle" onclick="toggleSvcDropdown('epSvcDropdown')">
+                        <span id="ep-svc-display">Select service(s)…</span>
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg>
+                    </button>
+                    <div class="service-options" id="epSvcOptions">
+                        {% for s in services %}
+                        <label class="service-option">
+                            <input type="checkbox" value="{{ s.name }}" onchange="updateSvcDisplay('epSvcOptions','ep-svc-display','ep-service-hidden')">
+                            {{ s.name }}
+                        </label>
+                        {% endfor %}
+                    </div>
+                </div>
+                <input type="hidden" name="service" id="ep-service-hidden" required>
+            </div>
+
+            <div class="modal-row">
+                <div class="modal-group"><label>Total Bill (₱)</label><input type="number" name="total_amount" id="ep-total" min="0" step="any" oninput="calcEditBalance()" required></div>
+                <div class="modal-group"><label>Amount Paid (₱)</label><input type="number" name="amount" id="ep-paid" min="0" step="any" oninput="calcEditBalance()" required></div>
+            </div>
+            <div class="modal-row">
+                <div class="modal-group"><label>Balance (auto)</label><input type="number" id="ep-balance" name="balance_display" readonly style="background:#faf6ee;color:var(--gold-dark);font-weight:700;cursor:default;"></div>
+                <div class="modal-group"><label>Payment Date</label><input type="date" name="date" id="ep-date" required></div>
+            </div>
+            <div class="modal-row">
+                <div class="modal-group"><label>Payment Method</label><select name="method" id="ep-method" required><option value="">Select…</option><option value="Cash">Cash</option><option value="GCash">GCash</option><option value="Card">Credit/Debit Card</option></select></div>
+                <div class="modal-group"><label>Payment Status</label><select name="payment_status" id="ep-status" required><option value="paid">Paid in Full</option><option value="partial">Partial</option><option value="unpaid">Unpaid</option></select></div>
+            </div>
+            <div class="modal-group"><label>Reference # <span style="font-weight:400;text-transform:none;font-size:0.58rem;">(GCash/Card)</span></label><input type="text" name="reference" id="ep-ref" placeholder="Optional"></div>
+            <div class="modal-group"><label>Notes</label><textarea name="notes" id="ep-notes" placeholder="Optional notes…"></textarea></div>
+            <div class="modal-actions"><button type="submit" class="btn-save">💾 Save Changes</button><button type="button" class="btn-cancel" onclick="closeEditPaymentModal()">Cancel</button></div>
+        </form>
+    </div>
+</div>
+
+<!-- PAY BALANCE MODAL -->
+<div class="modal-overlay" id="payBalanceModal">
+    <div class="modal">
+        <button class="modal-close" onclick="document.getElementById('payBalanceModal').classList.remove('open')">✕</button>
+        <div class="modal-title">Pay Balance</div>
+        <div class="modal-sub" id="pb-sub">Record remaining payment</div>
+        <div class="gold-line"></div>
+        <form method="POST" id="payBalanceForm" action="">
+            <input type="hidden" name="pay_balance_mode" value="1">
+            <div class="modal-group"><label>Patient</label><input type="text" name="patient_name" id="pb-patient" readonly style="background:#faf6ee;cursor:default;"></div>
+            <div class="modal-group"><label>Service</label><input type="text" name="service" id="pb-service" readonly style="background:#faf6ee;cursor:default;"></div>
+            <div class="modal-row">
+                <div class="modal-group"><label>Outstanding Balance</label><input type="number" id="pb-balance-show" readonly style="background:#fff0f0;color:var(--danger);font-weight:700;cursor:default;"></div>
+                <div class="modal-group"><label>Amount Paying Now (₱)</label><input type="number" name="amount_paying" id="pb-amount" min="1" step="any" oninput="calcPayBalance()" required placeholder="Enter amount"></div>
+            </div>
+            <div class="modal-row">
+                <div class="modal-group"><label>Remaining After (auto)</label><input type="number" id="pb-remaining" readonly style="background:#faf6ee;color:var(--gold-dark);font-weight:700;cursor:default;"></div>
+                <div class="modal-group"><label>Payment Date</label><input type="date" name="date" id="pb-date" required></div>
+            </div>
+            <div class="modal-row">
+                <div class="modal-group"><label>Payment Method</label><select name="method" id="pb-method" required><option value="">Select…</option><option value="Cash">Cash</option><option value="GCash">GCash</option><option value="Card">Credit/Debit Card</option></select></div>
+                <div class="modal-group"><label>Reference #</label><input type="text" name="reference" placeholder="Optional"></div>
+            </div>
+            <div class="modal-actions"><button type="submit" class="btn-save" style="background:var(--success);color:#fff;">✓ Record Payment</button><button type="button" class="btn-cancel" onclick="document.getElementById('payBalanceModal').classList.remove('open')">Cancel</button></div>
+        </form>
+    </div>
+</div>
+
+<!-- VOID CONFIRM -->
+<div class="confirm-overlay" id="voidConfirm">
+    <div class="confirm-box">
+        <span class="confirm-icon">🗑️</span>
+        <div class="confirm-title">Void this payment?</div>
+        <div class="confirm-msg" id="voidMsg">This will permanently delete the payment record. This action cannot be undone.</div>
+        <div class="confirm-actions">
+            <form method="POST" id="voidForm" action="">
+                <input type="hidden" name="void_confirm" value="1">
+                <div style="display:flex;gap:10px;">
+                    <button type="submit" class="btn-danger">Yes, Void It</button>
+                    <button type="button" class="btn-cancel" onclick="document.getElementById('voidConfirm').classList.remove('open')" style="flex:1;">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- RECEIPT MODAL -->
+<div class="modal-overlay" id="receiptModal">
+    <div class="receipt-modal" id="receiptPrintArea">
+        <button class="modal-close" onclick="document.getElementById('receiptModal').classList.remove('open')" style="position:absolute;top:14px;right:16px;">✕</button>
+        <div class="receipt-header">
+            <div class="receipt-clinic">Alday Dental Clinic</div>
+            <div class="receipt-sub">Official Payment Receipt</div>
+            <div class="receipt-title-line">— Official Receipt —</div>
+        </div>
+        <div id="receiptContent"></div>
+        <div style="display:flex;gap:10px;margin-top:20px;justify-content:center;">
+           <button class="btn-print" onclick="printReceipt()">🖨 Print Receipt</button>
+            <button class="btn-cancel" onclick="document.getElementById('receiptModal').classList.remove('open')">Close</button>
+        </div>
+    </div>
+</div>
+
+<!-- MESSAGE DETAIL DRAWER -->
+<div class="drawer-overlay" id="msgDrawerOverlay" onclick="closeMsgDrawer()"></div>
+<div class="drawer" id="msgDetailDrawer">
+    <div class="drawer-head"><div class="drawer-title">Message Detail</div><button class="drawer-close" onclick="closeMsgDrawer()">✕</button></div>
+    <div class="drawer-body" id="msgDrawerBody"></div>
+    <div class="drawer-actions" id="msgDrawerActions"></div>
+</div>
+
+<!-- DELETE MESSAGE CONFIRM -->
+<div class="confirm-overlay" id="deleteMsgConfirm">
+    <div class="confirm-box">
+        <span class="confirm-icon">🗑️</span>
+        <div class="confirm-title">Delete this message?</div>
+        <div class="confirm-msg" id="deleteMsgText">This will permanently remove the message. This cannot be undone.</div>
+        <div class="confirm-actions">
+            <form method="POST" id="deleteMsgForm" action="">
+                <input type="hidden" name="delete_confirm" value="1">
+                <div style="display:flex;gap:10px;">
+                    <button type="submit" class="btn-danger">Yes, Delete</button>
+                    <button type="button" class="btn-cancel" onclick="document.getElementById('deleteMsgConfirm').classList.remove('open')" style="flex:1;">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+const ALL_BOOKINGS = {{ bookings | tojson }};
+const ALL_PAYMENTS = {{ payments | tojson }};
+
+function updateClock(){
+    const now=new Date();
+    document.getElementById('sidebarClock').textContent=now.toLocaleTimeString('en-PH',{hour:'2-digit',minute:'2-digit'});
+    document.getElementById('topbarDate').textContent=now.toLocaleDateString('en-PH',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+}
+updateClock(); setInterval(updateClock,1000);
+
+function showTab(name,el){
+    if(event)event.preventDefault();
+    document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+    document.getElementById('tab-'+name).classList.add('active');
+    if(el)el.classList.add('active');
+    const titles={dashboard:'Dashboard',appointments:'Appointments',payments:'Payments',messages:'Messages',analytics:'Analytics',services:'Services'};
+    document.getElementById('topbar-title').textContent=titles[name]||name;
+    if(name==='analytics') setTimeout(renderAnalytics,60);
+}
+
+/* ── Service Checkbox Dropdown ── */
+function toggleSvcDropdown(wrapperId){
+    const wrapper=document.getElementById(wrapperId);
+    const opts=wrapper.querySelector('.service-options');
+    const btn=wrapper.querySelector('.service-toggle');
+    const isOpen=opts.classList.contains('open');
+    document.querySelectorAll('.service-options.open').forEach(el=>el.classList.remove('open'));
+    document.querySelectorAll('.service-toggle.open').forEach(el=>el.classList.remove('open'));
+    if(!isOpen){opts.classList.add('open');btn.classList.add('open');}
+}
+function updateSvcDisplay(optionsId,displayId,hiddenId){
+    const checked=[...document.querySelectorAll('#'+optionsId+' input:checked')];
+    const vals=checked.map(c=>c.value);
+    document.getElementById(displayId).textContent=vals.length?vals.join(', '):'Select service(s)…';
+    document.getElementById(hiddenId).value=vals.join(', ');
+}
+document.addEventListener('click',e=>{
+    if(!e.target.closest('.service-dropdown')){
+        document.querySelectorAll('.service-options.open').forEach(el=>el.classList.remove('open'));
+        document.querySelectorAll('.service-toggle.open').forEach(el=>el.classList.remove('open'));
+    }
+});
+
+function filterAppointments(){
+    const q=document.getElementById('searchAppointments').value.toLowerCase();
+    const st=document.getElementById('filterStatus').value.toLowerCase();
+    const rows=document.getElementById('appointmentsBody')?.querySelectorAll('tr')||[];
+    let n=0;
+    rows.forEach(r=>{const show=r.textContent.toLowerCase().includes(q)&&(!st||r.dataset.status===st);r.style.display=show?'':'none';if(show)n++;});
+    document.getElementById('apptCount').textContent=n+' result'+(n!==1?'s':'');
+}
+function clearApptFilters(){document.getElementById('searchAppointments').value='';document.getElementById('filterStatus').value='';filterAppointments();}
+
+let activeStatusFilter='',activeMethodFilter='';
+function setChip(el,val){
+    document.querySelectorAll('.pay-chip[data-filter]').forEach(c=>c.classList.remove('active'));
+    el.classList.add('active');
+    activeStatusFilter=val==='all'?'':val;
+    filterPayments();
+}
+function setMethodChip(el,val){
+    const wasActive=el.classList.contains('active');
+    document.querySelectorAll('.pay-chip[data-filter-method]').forEach(c=>c.classList.remove('active'));
+    if(!wasActive){el.classList.add('active');activeMethodFilter=val;}
+    else{activeMethodFilter='';}
+    filterPayments();
+}
+function filterPayments(){
+    const q=document.getElementById('searchPayments').value.toLowerCase();
+    const dateFrom=document.getElementById('payDateFrom').value;
+    const dateTo=document.getElementById('payDateTo').value;
+    const rows=document.getElementById('paymentsBody')?.querySelectorAll('tr')||[];
+    let n=0;
+    rows.forEach(r=>{
+        const stMatch=!activeStatusFilter||r.dataset.paystatus===activeStatusFilter;
+        const methMatch=!activeMethodFilter||r.dataset.method===activeMethodFilter;
+        const qMatch=!q||r.textContent.toLowerCase().includes(q);
+        const rowDate=r.dataset.date||'';
+        const fromMatch=!dateFrom||rowDate>=dateFrom;
+        const toMatch=!dateTo||rowDate<=dateTo;
+        const show=stMatch&&methMatch&&qMatch&&fromMatch&&toMatch;
+        r.style.display=show?'':'none';
+        if(show)n++;
+    });
+    document.getElementById('payCount').textContent=n+' result'+(n!==1?'s':'');
+}
+function clearDateRange(){document.getElementById('payDateFrom').value='';document.getElementById('payDateTo').value='';filterPayments();}
+function clearAllPayFilters(){
+    document.getElementById('searchPayments').value='';
+    document.getElementById('payDateFrom').value='';
+    document.getElementById('payDateTo').value='';
+    activeStatusFilter='';activeMethodFilter='';
+    document.querySelectorAll('.pay-chip').forEach(c=>c.classList.remove('active'));
+    document.querySelector('.pay-chip[data-filter="all"]').classList.add('active');
+    filterPayments();
+}
+
+let activeMsgFilter='';
+function setMsgChip(el,val){
+    document.querySelectorAll('.pay-chip[data-msgfilter]').forEach(c=>c.classList.remove('active'));
+    el.classList.add('active');
+    activeMsgFilter=val==='all'?'':val;
+    filterMessages();
+}
+function filterMessages(){
+    const q=document.getElementById('searchMessages').value.toLowerCase();
+    const dateFrom=document.getElementById('msgDateFrom').value;
+    const dateTo=document.getElementById('msgDateTo').value;
+    const rows=document.getElementById('messagesBody')?.querySelectorAll('tr')||[];
+    let n=0;
+    rows.forEach(r=>{
+        const stMatch=!activeMsgFilter||r.dataset.msgstatus===activeMsgFilter;
+        const qMatch=!q||r.textContent.toLowerCase().includes(q);
+        const rowDate=r.dataset.msgdate||'';
+        const fromMatch=!dateFrom||rowDate>=dateFrom;
+        const toMatch=!dateTo||rowDate<=dateTo;
+        const show=stMatch&&qMatch&&fromMatch&&toMatch;
+        r.style.display=show?'':'none';
+        if(show)n++;
+    });
+    document.getElementById('msgCount').textContent=n+' result'+(n!==1?'s':'');
+}
+function clearMsgFilters(){
+    document.getElementById('searchMessages').value='';
+    document.getElementById('msgDateFrom').value='';
+    document.getElementById('msgDateTo').value='';
+    activeMsgFilter='';
+    document.querySelectorAll('.pay-chip[data-msgfilter]').forEach(c=>c.classList.remove('active'));
+    document.querySelector('.pay-chip[data-msgfilter="all"]').classList.add('active');
+    filterMessages();
+}
+
+function openMsgDrawer(idx,fn,ln,email,phone,subject,message,status,receivedAt,adminNote){
+    const initials=(fn[0]||'')+(ln[0]||'');
+    const isNew=status==='new';
+    document.getElementById('msgDrawerBody').innerHTML=`
+        <div class="msg-drawer-header">
+            <div class="msg-drawer-avatar">${initials}</div>
+            <div>
+                <div style="font-size:1rem;font-weight:700;">${fn} ${ln}</div>
+                <div style="font-size:0.72rem;color:var(--text-muted);">${isNew?'<span style="color:var(--warning);font-weight:700;">● New</span> · ':''}${receivedAt||'Date not recorded'}</div>
+            </div>
+        </div>
+        <div class="detail-divider"></div>
+        <div class="detail-row"><div class="detail-label">Email</div><div class="detail-value" style="color:var(--info);"><a href="mailto:${email}" style="color:inherit;">${email}</a></div></div>
+        <div class="detail-row"><div class="detail-label">Phone</div><div class="detail-value">${phone||'—'}</div></div>
+        <div class="detail-row"><div class="detail-label">Subject</div><div class="detail-value" style="font-weight:700;">${subject}</div></div>
+        <div class="detail-divider"></div>
+        <div class="detail-label" style="margin-bottom:8px;">Message</div>
+        <div class="msg-bubble">${message.replace(/\n/g,'<br>')}</div>
+        <div class="detail-divider"></div>
+        <div class="detail-label" style="margin-bottom:6px;">🔒 Internal Note <span style="font-weight:400;text-transform:none;font-size:0.65rem;color:var(--text-muted);">(admin only)</span></div>
+        <form method="POST" action="/admin/note-message/${idx}" id="noteForm${idx}">
+            <textarea class="msg-note-area" name="admin_note" id="noteArea${idx}" placeholder="Add a private note about this message…">${adminNote||''}</textarea>
+            <div style="display:flex;align-items:center;gap:10px;margin-top:8px;">
+                <button type="submit" class="btn-save" style="padding:8px 18px;font-size:0.68rem;">💾 Save Note</button>
+                <span class="msg-note-saved" id="noteSaved${idx}">Saved!</span>
+            </div>
+        </form>`;
+    document.getElementById('msgDrawerActions').innerHTML=`
+        <a href="mailto:${email}?subject=Re: ${encodeURIComponent(subject)}" class="btn-reply-email" style="flex:1;justify-content:center;">✉ Reply via Email</a>
+        ${isNew?`<form method="POST" action="/admin/update-message/${idx}" style="flex:1;"><input type="hidden" name="status" value="read"><button type="submit" class="btn-mark-read" style="width:100%;justify-content:center;">✓ Mark Read</button></form>`:''}
+        <button class="btn-delete-msg" onclick="closeMsgDrawer();confirmDeleteMsg(${idx},'${fn} ${ln}')">🗑</button>`;
+    document.getElementById('msgDrawerOverlay').classList.add('open');
+    document.getElementById('msgDetailDrawer').classList.add('open');
+}
+function closeMsgDrawer(){document.getElementById('msgDrawerOverlay').classList.remove('open');document.getElementById('msgDetailDrawer').classList.remove('open');}
+
+function confirmDeleteMsg(idx,name){
+    document.getElementById('deleteMsgForm').action='/admin/delete-message/'+idx;
+    document.getElementById('deleteMsgText').textContent='Deleting message from "'+name+'". This cannot be undone.';
+    document.getElementById('deleteMsgConfirm').classList.add('open');
+}
+document.getElementById('deleteMsgConfirm').addEventListener('click',e=>{if(e.target===e.currentTarget)e.currentTarget.classList.remove('open');});
+
+/* ── Add Payment Modal ── */
+function calcBalance(){const t=parseFloat(document.getElementById('totalAmount').value)||0;const p=parseFloat(document.getElementById('amountPaid').value)||0;document.getElementById('balanceDisplay').value=Math.max(0,t-p).toFixed(0);}
+function openPaymentModal(){
+    document.getElementById('paymentModal').classList.add('open');
+    const dateEl=document.querySelector('#paymentModal input[name="date"]');
+    if(dateEl)dateEl.value=new Date().toISOString().split('T')[0];
+    document.getElementById('totalAmount').value='';
+    document.getElementById('amountPaid').value='';
+    document.getElementById('balanceDisplay').value='';
+    // Reset service checkboxes
+    document.querySelectorAll('#addSvcOptions input[type="checkbox"]').forEach(cb=>cb.checked=false);
+    document.getElementById('add-svc-display').textContent='Select service(s)…';
+    document.getElementById('addServicesHidden').value='';
+}
+function closePaymentModal(){document.getElementById('paymentModal').classList.remove('open');}
+document.getElementById('paymentModal').addEventListener('click',e=>{if(e.target===e.currentTarget)closePaymentModal();});
+
+/* ── Edit Payment Modal ── */
+function openEditPayment(idx,patient,service,total,paid,balance,method,date,ref,status,notes){
+    document.getElementById('editPaymentForm').action='/admin/update-payment/'+idx;
+    document.getElementById('ep-patient').value=patient;
+    document.getElementById('ep-total').value=total||'';
+    document.getElementById('ep-paid').value=paid||'';
+    document.getElementById('ep-balance').value=balance||0;
+    document.getElementById('ep-date').value=date;
+    document.getElementById('ep-ref').value=ref;
+    document.getElementById('ep-notes').value=notes;
+    // Pre-check services
+    const selectedServices=service.split(', ').map(s=>s.trim());
+    document.querySelectorAll('#epSvcOptions input[type="checkbox"]').forEach(cb=>{
+        cb.checked=selectedServices.includes(cb.value);
+    });
+    updateSvcDisplay('epSvcOptions','ep-svc-display','ep-service-hidden');
+    const methSel=document.getElementById('ep-method');
+    for(let i=0;i<methSel.options.length;i++) methSel.options[i].selected=(methSel.options[i].value===method);
+    const statSel=document.getElementById('ep-status');
+    for(let i=0;i<statSel.options.length;i++) statSel.options[i].selected=(statSel.options[i].value===status);
+    document.getElementById('editPaymentModal').classList.add('open');
+}
+function closeEditPaymentModal(){document.getElementById('editPaymentModal').classList.remove('open');}
+function calcEditBalance(){const t=parseFloat(document.getElementById('ep-total').value)||0;const p=parseFloat(document.getElementById('ep-paid').value)||0;document.getElementById('ep-balance').value=Math.max(0,t-p).toFixed(0);}
+document.getElementById('editPaymentModal').addEventListener('click',e=>{if(e.target===e.currentTarget)closeEditPaymentModal();});
+
+/* ── Pay Balance Modal ── */
+function openPayBalanceModal(idx,patient,service,balance,method){
+    document.getElementById('payBalanceForm').action='/admin/update-payment/'+idx;
+    document.getElementById('pb-patient').value=patient;
+    document.getElementById('pb-service').value=service;
+    document.getElementById('pb-balance-show').value=balance;
+    document.getElementById('pb-remaining').value=balance;
+    document.getElementById('pb-amount').value='';
+    document.getElementById('pb-date').value=new Date().toISOString().split('T')[0];
+    const methSel=document.getElementById('pb-method');
+    for(let i=0;i<methSel.options.length;i++) methSel.options[i].selected=(methSel.options[i].value===method);
+    document.getElementById('pb-sub').textContent='Outstanding: ₱'+parseFloat(balance).toLocaleString('en-PH');
+    document.getElementById('payBalanceModal').classList.add('open');
+}
+function calcPayBalance(){
+    const bal=parseFloat(document.getElementById('pb-balance-show').value)||0;
+    const paying=parseFloat(document.getElementById('pb-amount').value)||0;
+    document.getElementById('pb-remaining').value=Math.max(0,bal-paying).toFixed(0);
+}
+document.getElementById('payBalanceModal').addEventListener('click',e=>{if(e.target===e.currentTarget)document.getElementById('payBalanceModal').classList.remove('open');});
+
+function confirmVoid(idx,name){
+    document.getElementById('voidForm').action='/admin/delete-payment/'+idx;
+    document.getElementById('voidMsg').textContent='Voiding payment record for "'+name+'". This cannot be undone.';
+    document.getElementById('voidConfirm').classList.add('open');
+}
+document.getElementById('voidConfirm').addEventListener('click',e=>{if(e.target===e.currentTarget)e.currentTarget.classList.remove('open');});
+
+function openReceipt(patient,service,total,paid,balance,method,date,ref,status){
+    const isPaid=balance<=0;
+    const stamp=isPaid?'<div class="receipt-stamp">✓ Fully Paid</div>':'<div style="display:inline-block;border:2px solid var(--warning);color:var(--warning);border-radius:8px;padding:3px 10px;font-size:0.62rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;margin:10px 0;">Balance Remaining</div>';
+    document.getElementById('receiptContent').innerHTML=`
+        <div id="receipt-rows">
+            <div class="receipt-row"><span class="receipt-row-label">Patient</span><span class="receipt-row-val">${patient}</span></div>
+            <div class="receipt-row"><span class="receipt-row-label">Service</span><span class="receipt-row-val">${service}</span></div>
+            <div class="receipt-row"><span class="receipt-row-label">Date</span><span class="receipt-row-val">${date}</span></div>
+            <div class="receipt-row"><span class="receipt-row-label">Payment Method</span><span class="receipt-row-val">${method}</span></div>
+            ${ref?'<div class="receipt-row"><span class="receipt-row-label">Reference #</span><span class="receipt-row-val">'+ref+'</span></div>':''}
+        </div>
+        <div class="receipt-total-section">
+            <div class="receipt-total-row"><span>Total Bill</span><span>₱${parseFloat(total).toLocaleString('en-PH',{minimumFractionDigits:2})}</span></div>
+            <div class="receipt-total-row"><span>Amount Paid</span><span class="green">₱${parseFloat(paid).toLocaleString('en-PH',{minimumFractionDigits:2})}</span></div>
+            <div class="receipt-total-row"><span>Balance</span><span class="${balance>0?'red':'green'}">₱${parseFloat(balance).toLocaleString('en-PH',{minimumFractionDigits:2})}</span></div>
+        </div>
+        <div style="text-align:center;">${stamp}</div>
+        <div class="receipt-footer">Thank you for trusting Alday Dental Clinic!<br>📞 0916-787-0278 · Keep this receipt for your records.</div>`;
+    document.getElementById('receiptModal').classList.add('open');
+}
+document.getElementById('receiptModal').addEventListener('click',e=>{if(e.target===e.currentTarget)e.currentTarget.classList.remove('open');});
+
+function openDrawer(fn,ln,phone,email,branch,service,date,time,status,notes,patientId){
+    const pidHtml=patientId?`<div class="detail-row"><div class="detail-label">Patient ID</div><div class="detail-value"><span style="font-family:'Cormorant Garamond',serif;font-size:1rem;font-weight:700;color:var(--gold-dark);background:rgba(201,168,76,0.1);border:1px solid rgba(201,168,76,0.25);padding:3px 12px;border-radius:20px;letter-spacing:0.08em;">${patientId}</span></div></div>`:'';
+    document.getElementById('drawerBody').innerHTML=`
+        <div style="display:flex;align-items:center;gap:14px;margin-bottom:20px;">
+            <div class="appt-avatar" style="width:52px;height:52px;font-size:1.3rem;">${fn[0]}${ln[0]}</div>
+            <div><div style="font-size:1rem;font-weight:700;">${fn} ${ln}</div><div style="font-size:0.72rem;color:var(--text-muted);">${phone}</div></div>
+        </div>
+        <div class="detail-divider"></div>
+        ${pidHtml}
+        <div class="detail-row"><div class="detail-label">Email</div><div class="detail-value">${email||'—'}</div></div>
+        <div class="detail-row"><div class="detail-label">Branch</div><div class="detail-value">${branch}</div></div>
+        <div class="detail-row"><div class="detail-label">Service</div><div class="detail-value">${service}</div></div>
+        <div class="detail-divider"></div>
+        <div class="detail-row"><div class="detail-label">Date</div><div class="detail-value">${date}</div></div>
+        <div class="detail-row"><div class="detail-label">Time</div><div class="detail-value">${time}</div></div>
+        <div class="detail-row"><div class="detail-label">Status</div><div class="detail-value"><span class="status-badge status-${status}">${status}</span></div></div>
+        <div class="detail-divider"></div>
+        <div class="detail-row"><div class="detail-label">Notes</div><div class="detail-value" style="color:var(--text-muted);">${notes||'No notes provided.'}</div></div>`;
+    document.getElementById('drawerOverlay').classList.add('open');
+    document.getElementById('detailDrawer').classList.add('open');
+}
+function closeDrawer(){document.getElementById('drawerOverlay').classList.remove('open');document.getElementById('detailDrawer').classList.remove('open');}
+
+function toggleNotif(){document.getElementById('notifPanel').classList.toggle('open');}
+function closeNotif(){document.getElementById('notifPanel').classList.remove('open');}
+document.addEventListener('click',e=>{const p=document.getElementById('notifPanel');if(p&&!p.contains(e.target)&&!e.target.closest('.notif-btn'))p.classList.remove('open');});
+
+function exportCSV(bodyId,filename){
+    const tab=bodyId.includes('appt')?'appointments':bodyId.includes('pay')?'payments':'messages';
+    const headers=[...document.querySelectorAll('#tab-'+tab+' th')].map(h=>h.textContent);
+    const rows=document.getElementById(bodyId)?.querySelectorAll('tr:not([style*="none"])')||[];
+    let csv=headers.join(',')+'\n';
+    rows.forEach(r=>{const cells=[...r.querySelectorAll('td')].map(td=>'"'+td.textContent.trim().replace(/"/g,'""').replace(/\n/g,' ')+'"');csv+=cells.join(',')+'\n';});
+    const a=document.createElement('a');a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);a.download=filename+'_'+new Date().toISOString().split('T')[0]+'.csv';a.click();
+}
+
+function drawDonut(svgId,legendId,segments){
+    const svg=document.getElementById(svgId),legend=document.getElementById(legendId);
+    if(!svg||!legend)return;
+    const total=segments.reduce((s,x)=>s+x.val,0);
+    if(total===0){svg.innerHTML='<circle cx="50" cy="50" r="35" fill="none" stroke="#eee" stroke-width="16"/>';legend.innerHTML='<div style="font-size:0.65rem;color:var(--text-muted);">No data yet</div>';return;}
+    let offset=-90,paths='';
+    segments.forEach(seg=>{
+        const angle=(seg.val/total)*360,r=35,cx=50,cy=50;
+        const start=polar(cx,cy,r,offset),end=polar(cx,cy,r,offset+angle);
+        paths+=`<path d="M ${cx} ${cy} L ${start.x} ${start.y} A ${r} ${r} 0 ${angle>180?1:0} 1 ${end.x} ${end.y} Z" fill="${seg.color}" opacity="0.85"/>`;
+        offset+=angle;
+    });
+    svg.innerHTML=paths+'<circle cx="50" cy="50" r="22" fill="white"/>';
+    legend.innerHTML=segments.map(s=>`<div class="legend-item"><div class="legend-dot" style="background:${s.color}"></div><span class="legend-label">${s.label}</span><span style="font-weight:700;color:var(--dark);margin-left:8px;">${s.val}</span></div>`).join('');
+}
+function polar(cx,cy,r,deg){const rad=deg*Math.PI/180;return{x:cx+r*Math.cos(rad),y:cy+r*Math.sin(rad)};}
+drawDonut('donutChart','donutLegend',[
+    {label:'Pending',  val:{{ bookings|selectattr('status','equalto','pending')  |list|length }},color:'#e67e22'},
+    {label:'Confirmed',val:{{ bookings|selectattr('status','equalto','confirmed')|list|length }},color:'#27ae60'},
+    {label:'Done',     val:{{ bookings|selectattr('status','equalto','done')     |list|length }},color:'#2980b9'},
+]);
+drawDonut('revenueDonutChart','revenueLegend',[
+    {label:'Cash', val:{{ payments|selectattr('method','equalto','Cash') |selectattr('payment_status','equalto','paid')|list|length }},color:'#27ae60'},
+    {label:'GCash',val:{{ payments|selectattr('method','equalto','GCash')|selectattr('payment_status','equalto','paid')|list|length }},color:'#2980b9'},
+    {label:'Card', val:{{ payments|selectattr('method','equalto','Card') |selectattr('payment_status','equalto','paid')|list|length }},color:'#8e44ad'},
+]);
+
+let anMonthlyChart=null,anRevenueChart=null,anPaymentChart=null;
+function monthKey(d){const dt=new Date(d);return dt.getFullYear()+'-'+(dt.getMonth()+1).toString().padStart(2,'0');}
+function monthLabel(k){const [y,m]=k.split('-');return['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][parseInt(m)-1]+' '+y;}
+
+function renderAnalytics(){
+    const days=parseInt(document.getElementById('an-period').value)||0;
+    const branch=document.getElementById('an-branch').value;
+    const now=new Date();
+    const bks=ALL_BOOKINGS.filter(b=>{
+        if(branch&&!b.branch.includes(branch))return false;
+        if(days){const d=new Date(b.date);return(now-d)/(86400000)<=days;}
+        return true;
+    });
+    const pays=ALL_PAYMENTS.filter(p=>{
+        if(days){const d=new Date(p.date);return(now-d)/(86400000)<=days;}
+        return true;
+    });
+    document.getElementById('an-label').textContent=days?`Showing last ${days} days`:'All time data';
+    const total=bks.length;
+    const done=bks.filter(b=>b.status==='done').length;
+    const confirmed=bks.filter(b=>b.status==='confirmed').length;
+    const cancelled=bks.filter(b=>b.status==='cancelled').length;
+    const pending=bks.filter(b=>b.status==='pending').length;
+    const paidPays=pays.filter(p=>p.payment_status==='paid');
+    const totalRev=paidPays.reduce((s,p)=>s+parseFloat(p.amount),0);
+    const balance=pays.reduce((s,p)=>s+parseFloat(p.balance||0),0);
+    document.getElementById('an-total').textContent=total;
+    document.getElementById('an-total-sub').textContent=pending+' pending';
+    const compRate=total>0?Math.round(((done+confirmed)/total)*100):0;
+    document.getElementById('an-comp').textContent=compRate+'%';
+    document.getElementById('an-comp-sub').textContent=done+' done, '+confirmed+' confirmed';
+    const cancelRate=total>0?Math.round((cancelled/total)*100):0;
+    document.getElementById('an-cancel').textContent=cancelRate+'%';
+    document.getElementById('an-cancel-sub').textContent=cancelled+' cancelled';
+    document.getElementById('an-rev').textContent='₱'+Math.round(totalRev).toLocaleString();
+    document.getElementById('an-rev-sub').textContent=paidPays.length+' paid transactions';
+    const monthMap={};
+    bks.forEach(b=>{const k=monthKey(b.date);if(!monthMap[k])monthMap[k]={pending:0,confirmed:0,done:0,cancelled:0};monthMap[k][b.status]=(monthMap[k][b.status]||0)+1;});
+    const months=Object.keys(monthMap).sort().slice(-12);
+    if(anMonthlyChart)anMonthlyChart.destroy();
+    anMonthlyChart=new Chart(document.getElementById('an-monthly'),{type:'bar',data:{labels:months.map(monthLabel),datasets:[{label:'Pending',data:months.map(m=>monthMap[m]?.pending||0),backgroundColor:'#c9a84c',stack:'s'},{label:'Confirmed',data:months.map(m=>monthMap[m]?.confirmed||0),backgroundColor:'#27ae60',stack:'s'},{label:'Done',data:months.map(m=>monthMap[m]?.done||0),backgroundColor:'#2980b9',stack:'s'},{label:'Cancelled',data:months.map(m=>monthMap[m]?.cancelled||0),backgroundColor:'#c0392b',stack:'s'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false},ticks:{font:{size:10},maxRotation:45,autoSkip:false}},y:{grid:{color:'rgba(0,0,0,0.04)'},ticks:{font:{size:10}}}},interaction:{mode:'index'}}});
+    const svcMap={};
+    bks.forEach(b=>{svcMap[b.service]=(svcMap[b.service]||0)+1;});
+    const svcSorted=Object.entries(svcMap).sort((a,b)=>b[1]-a[1]).slice(0,7);
+    const maxSvc=svcSorted[0]?svcSorted[0][1]:1;
+    const svcColors=['#c9a84c','#27ae60','#2980b9','#e67e22','#8e44ad','#c0392b','#16a085'];
+    document.getElementById('an-services').innerHTML=svcSorted.map(([name,cnt],i)=>`<div class="bar-row"><div class="bar-label">${name.length>14?name.slice(0,13)+'…':name}</div><div class="bar-bg"><div class="bar-fill" style="width:${Math.round(cnt/maxSvc*100)}%;background:${svcColors[i]||'#c9a84c'};"></div></div><div class="bar-count">${cnt}</div></div>`).join('');
+    const revMap={};
+    paidPays.forEach(p=>{const k=monthKey(p.date);revMap[k]=(revMap[k]||0)+parseFloat(p.amount);});
+    const revMonths=Object.keys(revMap).sort().slice(-12);
+    if(anRevenueChart)anRevenueChart.destroy();
+    anRevenueChart=new Chart(document.getElementById('an-revenue'),{type:'line',data:{labels:revMonths.map(monthLabel),datasets:[{label:'Revenue',data:revMonths.map(m=>Math.round(revMap[m])),borderColor:'#27ae60',backgroundColor:'rgba(39,174,96,0.08)',borderWidth:2,pointRadius:4,pointBackgroundColor:'#27ae60',fill:true,tension:0.3}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false},ticks:{font:{size:10},maxRotation:45,autoSkip:false}},y:{grid:{color:'rgba(0,0,0,0.04)'},ticks:{font:{size:10},callback:v=>'₱'+Math.round(v).toLocaleString()}}}}});
+    const methMap={Cash:0,GCash:0,Card:0};
+    paidPays.forEach(p=>{methMap[p.method]=(methMap[p.method]||0)+1;});
+    if(anPaymentChart)anPaymentChart.destroy();
+    anPaymentChart=new Chart(document.getElementById('an-payment'),{type:'doughnut',data:{labels:['Cash','GCash','Card'],datasets:[{data:[methMap.Cash,methMap.GCash,methMap.Card],backgroundColor:['#27ae60','#2980b9','#8e44ad'],borderWidth:3,borderColor:'#fff',hoverOffset:4}]},options:{responsive:true,maintainAspectRatio:false,cutout:'62%',plugins:{legend:{position:'right',labels:{font:{size:11},padding:14,boxWidth:10,boxHeight:10}}}}});
+    const fMax=total||1;
+    const funnelData=[{label:'Total Booked',val:total,color:'#c9a84c'},{label:'Confirmed',val:confirmed+done,color:'#27ae60'},{label:'Completed',val:done,color:'#2980b9'}];
+    document.getElementById('an-funnel').innerHTML=funnelData.map(f=>`<div class="funnel-row"><div class="funnel-bar" style="width:${Math.max(Math.round(f.val/fMax*100),8)}%;background:${f.color};">${f.label}</div><span class="funnel-pct">${f.val} (${fMax>0?Math.round(f.val/fMax*100):0}%)</span></div>`).join('');
+    const timeOrder=['9:00 AM','10:00 AM','11:00 AM','1:00 PM','2:00 PM','3:00 PM','4:00 PM','5:00 PM'];
+    const timeMap={};
+    bks.filter(b=>b.status==='confirmed'||b.status==='done').forEach(b=>{timeMap[b.time]=(timeMap[b.time]||0)+1;});
+    const maxTime=Math.max(...Object.values(timeMap),1);
+    document.getElementById('an-timeslots').innerHTML=timeOrder.map(t=>{const cnt=timeMap[t]||0;return`<div class="bar-row"><div class="bar-label">${t}</div><div class="bar-bg"><div class="bar-fill" style="width:${Math.round(cnt/maxTime*100)}%;background:var(--gold);"></div></div><div class="bar-count">${cnt}</div></div>`;}).join('');
+    const topSvc=svcSorted[0];
+    document.getElementById('ins-svc').textContent=topSvc?topSvc[0]:'—';
+    document.getElementById('ins-svc-s').textContent=topSvc?topSvc[1]+' bookings':'';
+    const dayMap={};
+    bks.forEach(b=>{const day=new Date(b.date).toLocaleDateString('en-PH',{weekday:'long'});dayMap[day]=(dayMap[day]||0)+1;});
+    const topDay=Object.entries(dayMap).sort((a,b)=>b[1]-a[1])[0];
+    document.getElementById('ins-day').textContent=topDay?topDay[0].slice(0,3):'—';
+    document.getElementById('ins-day-s').textContent=topDay?topDay[1]+' appointments':'';
+    const avgRev=paidPays.filter(p=>parseFloat(p.amount)>0).length>0?Math.round(totalRev/paidPays.filter(p=>parseFloat(p.amount)>0).length):0;
+    document.getElementById('ins-avg').textContent=avgRev>0?'₱'+avgRev.toLocaleString():'—';
+    document.getElementById('ins-avg-s').textContent=paidPays.length+' paid visits';
+    document.getElementById('ins-bal').textContent='₱'+Math.round(balance).toLocaleString();
+    document.getElementById('ins-bal-s').textContent=pays.filter(p=>parseFloat(p.balance||0)>0).length+' patients with balance';
+    document.getElementById('ins-pend').textContent=pending;
+    const bestMon=Object.entries(revMap).sort((a,b)=>b[1]-a[1])[0];
+    document.getElementById('ins-bmon').textContent=bestMon?monthLabel(bestMon[0]):'—';
+    document.getElementById('ins-bmon-s').textContent=bestMon?'₱'+Math.round(bestMon[1]).toLocaleString():'';
+}
+
+
+function printReceipt(){
+    const content=document.getElementById('receiptPrintArea').innerHTML;
+    const win=window.open('','_blank','width=600,height=750');
+    if(!win){alert('Please allow popups for this page to print receipts.');return;}
+    win.document.write(`<!DOCTYPE html><html><head>
+    <title>Receipt – Alday Dental Clinic</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,400&family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        *{box-sizing:border-box;margin:0;padding:0;}
+        body{font-family:'Montserrat',sans-serif;padding:32px;max-width:480px;margin:0 auto;color:#1a1208;}
+        button{display:none!important;}
+        .receipt-header{text-align:center;margin-bottom:20px;padding-bottom:16px;border-bottom:2px dashed rgba(201,168,76,0.4);}
+        .receipt-clinic{font-family:'Cormorant Garamond',serif;font-size:1.5rem;font-weight:700;color:#1a1208;}
+        .receipt-sub{font-size:0.65rem;color:#9a8a72;letter-spacing:0.12em;text-transform:uppercase;margin-top:3px;}
+        .receipt-title-line{font-size:0.62rem;font-weight:700;letter-spacing:0.16em;color:#a07830;text-transform:uppercase;margin-top:10px;}
+        .receipt-row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(201,168,76,0.15);font-size:0.82rem;}
+        .receipt-row:last-child{border-bottom:none;}
+        .receipt-row-label{color:#9a8a72;}
+        .receipt-row-val{font-weight:600;color:#1a1208;}
+        .receipt-total-section{background:#faf6ee;border-radius:10px;padding:14px;margin:14px 0;}
+        .receipt-total-row{display:flex;justify-content:space-between;font-size:0.82rem;margin-bottom:6px;}
+        .receipt-total-row:last-child{margin-bottom:0;font-weight:700;}
+        .green{color:#27ae60;}.red{color:#c0392b;}
+        .receipt-stamp{display:inline-block;border:2px solid #27ae60;color:#27ae60;border-radius:8px;padding:4px 12px;font-size:0.68rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;margin:10px 0;}
+        .receipt-footer{text-align:center;margin-top:16px;font-size:0.68rem;color:#9a8a72;line-height:1.7;}
+        div[style*="text-align:center"]{text-align:center;}
+    </style>
+    </head><body>${content}</body></html>`);
+    win.document.close();
+    win.focus();
+    setTimeout(()=>{win.print();win.close();},600);
+}
+</script>
+</body>
+</html>
+

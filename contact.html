@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Contact – Alday Dental Clinic{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+    <h1>Get in <span class="gold">Touch</span></h1>
+    <p>WE'D LOVE TO HEAR FROM YOU</p>
+</section>
+
+<div style="max-width:1100px;margin:0 auto;padding:80px 40px;display:grid;grid-template-columns:1fr 1.2fr;gap:60px;align-items:start;">
+
+    <div class="scroll-reveal">
+        <h2 style="font-family:'Cormorant Garamond',serif;font-size:2rem;font-weight:700;color:var(--dark);margin-bottom:32px;">Contact <span class="gold">Information</span></h2>
+        <div style="display:flex;flex-direction:column;gap:24px;">
+            <div style="display:flex;gap:16px;align-items:flex-start;">
+                <span style="font-size:1.4rem;flex-shrink:0;">📍</span>
+                <div>
+                    <strong style="font-size:0.78rem;letter-spacing:0.1em;color:var(--gold-dark);text-transform:uppercase;">Address</strong>
+                    <p style="font-size:0.85rem;color:var(--text-light);line-height:1.7;margin-top:4px;">187 Union St., Batangas City, Batangas</p>
+                </div>
+            </div>
+            <div style="display:flex;gap:16px;align-items:flex-start;">
+                <span style="font-size:1.4rem;flex-shrink:0;">📞</span>
+                <div>
+                    <strong style="font-size:0.78rem;letter-spacing:0.1em;color:var(--gold-dark);text-transform:uppercase;">Phone</strong>
+                    <p style="font-size:0.85rem;color:var(--text-light);line-height:1.7;margin-top:4px;">0916-787-0278<br>0977-227-0...</p>
+                </div>
+            </div>
+            <div style="display:flex;gap:16px;align-items:flex-start;">
+                <span style="font-size:1.4rem;flex-shrink:0;">🕐</span>
+                <div>
+                    <strong style="font-size:0.78rem;letter-spacing:0.1em;color:var(--gold-dark);text-transform:uppercase;">Hours</strong>
+                    <p style="font-size:0.85rem;color:var(--text-light);line-height:1.7;margin-top:4px;">Monday – Saturday<br>9:00 AM – 6:00 PM</p>
+                </div>
+            </div>
+            <div style="display:flex;gap:16px;align-items:flex-start;">
+                <span style="font-size:1.4rem;flex-shrink:0;">✉️</span>
+                <div>
+                    <strong style="font-size:0.78rem;letter-spacing:0.1em;color:var(--gold-dark);text-transform:uppercase;">Email</strong>
+                    <p style="font-size:0.85rem;color:var(--text-light);line-height:1.7;margin-top:4px;">aldaydentalclinic@gmail.com</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="scroll-reveal" style="background:var(--white);border:1.5px solid var(--border);border-radius:20px;padding:40px;">
+        <h3 style="font-family:'Cormorant Garamond',serif;font-size:1.6rem;font-weight:700;color:var(--dark);margin-bottom:28px;">Send a <span class="gold">Message</span></h3>
+        <form id="contactForm">
+            <div class="form-row">
+                <div class="form-group">
+                    <label>First Name</label>
+                    <input type="text" name="first_name" placeholder="Juan" required>
+                </div>
+                <div class="form-group">
+                    <label>Last Name</label>
+                    <input type="text" name="last_name" placeholder="Dela Cruz" required>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Email</label>
+                <input type="email" name="email" placeholder="juan@email.com" required>
+            </div>
+            <div class="form-group">
+                <label>Subject</label>
+                <input type="text" name="subject" placeholder="Appointment inquiry">
+            </div>
+            <div class="form-group">
+                <label>Message</label>
+                <textarea name="message" placeholder="Your message here…" required></textarea>
+            </div>
+            <button type="submit" class="btn-submit">Send Message</button>
+        </form>
+    </div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Cancellation Result – Alday Dental Clinic{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+    <h1>Appointment <span class="gold">{{ 'Cancelled' if success else 'Notice' }}</span></h1>
+</section>
+
+<section class="form-section scroll-reveal">
+    <div style="max-width:460px;margin:0 auto;background:var(--white);border:1.5px solid var(--border);
+        border-radius:20px;padding:50px;text-align:center;">
+
+        {% if success %}
+            <div style="font-size:3.5rem;margin-bottom:16px;">✅</div>
+            <h2 style="font-family:'Cormorant Garamond',serif;font-size:1.8rem;font-weight:700;
+                color:var(--dark);margin-bottom:12px;">Successfully Cancelled</h2>
+            <div style="width:36px;height:2px;background:#c9a84c;border-radius:2px;margin:0 auto 20px;"></div>
+            <p style="font-size:0.82rem;color:#6b5c3e;margin-bottom:28px;line-height:1.7;">
+                {{ message }}<br><br>
+                A confirmation SMS has been sent to your registered phone number.
+            </p>
+            <a href="{{ url_for('book') }}"
+                style="display:inline-block;background:#c9a84c;color:#1a1208;
+                font-family:'Montserrat',sans-serif;font-size:0.75rem;font-weight:700;
+                letter-spacing:0.1em;padding:14px 32px;border-radius:50px;text-decoration:none;
+                text-transform:uppercase;transition:background 0.2s;"
+                onmouseover="this.style.background='#e6c97a'"
+                onmouseout="this.style.background='#c9a84c'">
+                Book a New Appointment
+            </a>
+        {% else %}
+            <div style="font-size:3.5rem;margin-bottom:16px;">⚠️</div>
+            <h2 style="font-family:'Cormorant Garamond',serif;font-size:1.8rem;font-weight:700;
+                color:var(--dark);margin-bottom:12px;">Unable to Cancel</h2>
+            <div style="width:36px;height:2px;background:#c9a84c;border-radius:2px;margin:0 auto 20px;"></div>
+            <p style="font-size:0.82rem;color:#6b5c3e;margin-bottom:28px;line-height:1.7;">
+                {{ message }}
+            </p>
+            <div style="display:flex;flex-direction:column;gap:12px;max-width:280px;margin:0 auto;">
+                <a href="{{ url_for('status') }}"
+                    style="display:block;background:#c9a84c;color:#1a1208;
+                    font-family:'Montserrat',sans-serif;font-size:0.75rem;font-weight:700;
+                    letter-spacing:0.1em;padding:14px 32px;border-radius:50px;text-decoration:none;
+                    text-transform:uppercase;text-align:center;">
+                    Check Status
+                </a>
+                <a href="{{ url_for('contact') }}"
+                    style="display:block;background:none;border:1.5px solid rgba(201,168,76,0.4);
+                    color:#6b5c3e;font-family:'Montserrat',sans-serif;font-size:0.75rem;font-weight:600;
+                    padding:14px 32px;border-radius:50px;text-decoration:none;text-align:center;">
+                    Contact Us
+                </a>
+            </div>
+        {% endif %}
+
+    </div>
+</section>
+{% endblock %}

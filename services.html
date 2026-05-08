@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Services – Alday Dental Clinic{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+    <h1>Our <span class="gold">Services</span></h1>
+    <p>COMPREHENSIVE DENTAL CARE FOR THE WHOLE FAMILY</p>
+</section>
+
+<section class="services-preview" style="padding-top:80px;">
+    <div class="services-grid">
+        {% set services = [
+            ("images/general dent.jpg",  "General Dentistry",    "Oral Prophylaxis, Tooth Colored"),
+            ("images/Restoration.jpg",   "Restorations/Fillings","Tooth Extraction, Oral Rehabilitation"),
+            ("images/ortho.jpg",         "Orthodontics",         "Braces, Retainers, Mouth Guard"),
+            ("images/prosto.jpg",        "Prosthodontics",       "Complete Dentures, Partial Dentures, Jacket Crowns, Fixed Bridge"),
+            ("images/oralsurgery.jpg",   "Oral Surgery",         "Odontectomy, Surgical Removal, Impacted Tooth, Gum Contouring, Frenectomy"),
+            ("images/pedriatic.jpg",     "Pediatric Dentistry",  "Fluoride Treatments, Dental X-rays, Space Maintainers, Stainless Steel Crowns"),
+        ] %}
+        {% for img, name, desc in services %}
+        <div class="service-card scroll-reveal">
+            <div class="service-icon">
+                <img src="{{ url_for('static', filename=img) }}" alt="{{ name }}">
+            </div>
+            <h3>{{ name }}</h3>
+            <p>{{ desc }}</p>
+        </div>
+        {% endfor %}
+    </div>
+    <div class="services-cta scroll-reveal" style="margin-top:60px;">
+        <a href="{{ url_for('book') }}" class="btn-book-large">Book an Appointment</a>
+    </div>
+</section>
+{% endblock %}
