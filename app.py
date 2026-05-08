@@ -1,8 +1,14 @@
 from flask import Flask, render_template, request, jsonify, redirect, session
-import json, os, urllib.request, urllib.parse, uuid
+import json, os, urllib.request, urllib.parse, uuid, random
 from datetime import datetime
 
+from models import *
+
 app = Flask(__name__)
+
+
+app.config['SQLALCHEMY_DATABASE_URI'] = 'mysql+pymysql://root:PIT-25.2006@localhost:3306/Alday_Dental'
+app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 app.secret_key = 'alday-dental-admin-secret-2024'
 
 ADMIN_USERNAME = 'admin'
@@ -14,7 +20,6 @@ MESSAGES_FILE  = os.path.join(BASE_DIR, 'messages.json')
 PAYMENTS_FILE  = os.path.join(BASE_DIR, 'payments.json')
 FEEDBACK_FILE  = os.path.join(BASE_DIR, 'feedback.json')
 
-# ── Semaphore SMS Config ───────────────────────────────────────────────────
 SEMAPHORE_API_KEY  = 'YOUR_SEMAPHORE_API_KEY_HERE'
 SEMAPHORE_SENDER   = 'AldayDental'
 SEMAPHORE_API_URL  = 'https://api.semaphore.co/api/v4/messages'
@@ -33,7 +38,12 @@ SERVICES = [
     {'name': 'Consultation',        'price': 'Free'},
 ]
 
-# ── SMS Helper ─────────────────────────────────────────────────────────────
+def generate_patient_id(existing_ids=None):
+    existing_ids = existing_ids or set()
+    while True:
+        pid = 'ADC-' + str(random.randint(10000, 99999))
+        if pid not in existing_ids:
+            return pid
 
 def send_sms(phone, message):
     if not SEMAPHORE_API_KEY or SEMAPHORE_API_KEY == 'YOUR_SEMAPHORE_API_KEY_HERE':
@@ -62,11 +72,13 @@ def send_sms(phone, message):
 
 
 def sms_booking_received(booking):
+    pid_line = f"Your Patient ID: {booking.get('patient_id', '')}. " if booking.get('patient_id') else ''
     msg = (
         f"Hi {booking['first_name']}! We received your appointment request at "
         f"Alday Dental Clinic ({booking.get('branch','')}) on "
         f"{booking.get('date','')} at {booking.get('time','')} for "
-        f"{booking.get('service','')}. We will confirm your appointment shortly. "
+        f"{booking.get('service','')}. {pid_line}"
+        f"We will confirm your appointment shortly. "
         f"To check your status or cancel, visit: {CLINIC_WEBSITE}/status"
     )
     send_sms(booking['phone'], msg)
@@ -101,8 +113,6 @@ def sms_booking_done(booking):
     )
     send_sms(booking['phone'], msg)
 
-# ── JSON Helpers ───────────────────────────────────────────────────────────
-
 def load_json(filepath):
     try:
         if os.path.exists(filepath):
@@ -131,16 +141,32 @@ def admin_required(f):
         return f(*args, **kwargs)
     return decorated
 
+
+def migrate_patient_ids():
+    bookings = load_json(BOOKINGS_FILE)
+    existing_ids = {b['patient_id'] for b in bookings if b.get('patient_id')}
+    changed = False
+    for booking in bookings:
+        if not booking.get('patient_id'):
+            pid = generate_patient_id(existing_ids)
+            booking['patient_id'] = pid
+            existing_ids.add(pid)
+            changed = True
+            print(f"[MIGRATE] Assigned {pid} to {booking.get('first_name','')} {booking.get('last_name','')}")
+    if changed:
+        save_json(BOOKINGS_FILE, bookings)
+        print(f'[MIGRATE] Patient ID migration complete.')
+    else:
+        print(f'[MIGRATE] All bookings already have Patient IDs.')
+
+migrate_patient_ids()
+
 # ── Public Routes ──────────────────────────────────────────────────────────
 
 @app.route('/')
 def home():
     feedback_list = load_json(FEEDBACK_FILE)
-    # Show all feedback with 4–5 stars; written comment is optional
-    featured = [
-        f for f in feedback_list
-        if f.get('overall_rating', 0) >= 4
-    ]
+    featured = [f for f in feedback_list if f.get('overall_rating', 0) >= 4]
     return render_template('index.html', featured_reviews=featured)
 
 
@@ -162,6 +188,7 @@ def contact():
             if data:
                 messages = load_json(MESSAGES_FILE)
                 data['status'] = 'new'
+                data['received_at'] = datetime.now().strftime('%Y-%m-%d')
                 messages.append(data)
                 save_json(MESSAGES_FILE, messages)
             return jsonify({'status': 'success'})
@@ -178,14 +205,20 @@ def book():
             data = request.get_json()
             if data:
                 bookings = load_json(BOOKINGS_FILE)
-                data['status'] = 'pending'
+                existing_ids = {b['patient_id'] for b in bookings if b.get('patient_id')}
+                data['status']       = 'pending'
                 data['cancel_token'] = str(uuid.uuid4())
+                data['patient_id']   = generate_patient_id(existing_ids)
                 if 'services' in data and 'service' not in data:
                     data['service'] = data.pop('services')
                 bookings.append(data)
                 save_json(BOOKINGS_FILE, bookings)
                 sms_booking_received(data)
-            return jsonify({'status': 'success', 'message': 'Booking received!'})
+            return jsonify({
+                'status':     'success',
+                'message':    'Booking received!',
+                'patient_id': data.get('patient_id', '')
+            })
         except Exception as e:
             print(f'Booking error: {e}')
             return jsonify({'status': 'error'}), 500
@@ -395,6 +428,40 @@ def update_message(index):
     return redirect('/admin')
 
 
+@app.route('/admin/delete-message/<int:index>', methods=['POST'])
+@admin_required
+def delete_message(index):
+    """Permanently delete a message by its reverse-display index."""
+    try:
+        messages = load_json(MESSAGES_FILE)
+        actual_index = len(messages) - 1 - index
+        if 0 <= actual_index < len(messages):
+            deleted = messages.pop(actual_index)
+            save_json(MESSAGES_FILE, messages)
+            print(f'[MESSAGE] Deleted message from {deleted.get("first_name","")} {deleted.get("last_name","")}')
+        else:
+            print(f'[MESSAGE] Invalid delete index: display={index}, actual={actual_index}')
+    except Exception as e:
+        print(f'[MESSAGE] Delete error: {e}')
+    return redirect('/admin')
+
+
+@app.route('/admin/note-message/<int:index>', methods=['POST'])
+@admin_required
+def note_message(index):
+    """Save an internal admin note on a message."""
+    try:
+        messages = load_json(MESSAGES_FILE)
+        actual_index = len(messages) - 1 - index
+        if 0 <= actual_index < len(messages):
+            messages[actual_index]['admin_note'] = request.form.get('admin_note', '').strip()
+            save_json(MESSAGES_FILE, messages)
+            print(f'[MESSAGE] Note saved for index={actual_index}')
+    except Exception as e:
+        print(f'[MESSAGE] Note error: {e}')
+    return redirect('/admin')
+
+
 @app.route('/admin/add-payment', methods=['POST'])
 @admin_required
 def add_payment():
@@ -421,6 +488,43 @@ def add_payment():
         print(f'Payment error: {e}')
     return redirect('/admin')
 
+
+@app.route('/admin/update-payment/<int:index>', methods=['POST'])
+@admin_required
+def update_payment(index):
+    """
+    Edit an existing payment record.
+    `index` is loop.revindex0 from Jinja (payments displayed in reverse),
+    so we convert back to the real list position.
+    """
+    try:
+        payments = load_json(PAYMENTS_FILE)
+        actual_index = len(payments) - 1 - index
+        if 0 <= actual_index < len(payments):
+            total_amount = float(request.form.get('total_amount', '0') or 0)
+            amount_paid  = float(request.form.get('amount', '0') or 0)
+            balance      = max(0, total_amount - amount_paid)
+            payments[actual_index].update({
+                'patient_name':   request.form.get('patient_name', '').strip(),
+                'service':        request.form.get('service', '').strip(),
+                'total_amount':   str(total_amount),
+                'amount':         str(amount_paid),
+                'balance':        str(balance),
+                'method':         request.form.get('method', 'Cash').strip(),
+                'date':           request.form.get('date', '').strip(),
+                'reference':      request.form.get('reference', '').strip(),
+                'notes':          request.form.get('notes', '').strip(),
+                'payment_status': request.form.get('payment_status', 'paid').strip(),
+            })
+            save_json(PAYMENTS_FILE, payments)
+            print(f'[PAYMENT] Updated index={actual_index} ({payments[actual_index]["patient_name"]})')
+        else:
+            print(f'[PAYMENT] Invalid index: display={index}, actual={actual_index}, total={len(payments)}')
+    except Exception as e:
+        print(f'[PAYMENT] Update error: {e}')
+    return redirect('/admin')
+
+
 # ── API Routes ─────────────────────────────────────────────────────────────
 
 @app.route('/api/booked-slots')
@@ -446,13 +550,17 @@ def booked_slots():
 
 @app.route('/api/check-status')
 def check_status():
-    name  = request.args.get('name', '').strip().lower()
-    phone = request.args.get('phone', '').strip()
-    bookings = load_json(BOOKINGS_FILE)
-    matches = []
+    name       = request.args.get('name', '').strip().lower()
+    phone      = request.args.get('phone', '').strip()
+    patient_id = request.args.get('patient_id', '').strip().upper()
+    bookings   = load_json(BOOKINGS_FILE)
+    matches    = []
     for b in bookings:
         full_name = f"{b.get('first_name', '')} {b.get('last_name', '')}".strip().lower()
-        if full_name == name and b.get('phone', '').strip() == phone:
+        name_match = full_name == name
+        phone_match = b.get('phone', '').strip() == phone
+        pid_match = b.get('patient_id', '').strip().upper() == patient_id if patient_id else True
+        if name_match and phone_match and pid_match:
             matches.append(b)
     return jsonify({'appointments': matches})
 
